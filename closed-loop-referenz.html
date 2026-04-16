@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closed Loop Referenz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f8fa;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --sidebar-bg: #0f172a;
+    --sidebar-text: #cbd5e1;
+    --sidebar-dim: #64748b;
+    --sidebar-border: #1e293b;
+    --sidebar-active: #60a5fa;
+
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --accent-deep: #1d4ed8;
+    --success: #059669;
+    --success-soft: #d1fae5;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --cancel: #7c3aed;
+    --cancel-soft: #ede9fe;
+
+    --tag-device: #e0e7ff;      --tag-device-text: #3730a3;
+    --tag-sale: #d1fae5;        --tag-sale-text: #065f46;
+    --tag-topup: #fef3c7;       --tag-topup-text: #92400e;
+    --tag-session: #ede9fe;     --tag-session-text: #5b21b6;
+    --tag-customer: #cffafe;    --tag-customer-text: #155e75;
+    --tag-refund: #fee2e2;      --tag-refund-text: #991b1b;
+    --tag-trouble: #ffedd5;     --tag-trouble-text: #9a3412;
+    --tag-admin: #e2e8f0;       --tag-admin-text: #334155;
+
+    --sidebar-w: 250px;
+    --radius: 5px;
+    --radius-lg: 8px;
+    --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     SIDEBAR
+     ═══════════════════════════════════════════════════════ */
+
+  aside {
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--sidebar-border);
+    z-index: 50;
+    overflow-y: auto;
+  }
+
+  /* ─── Brand bar (brand + language toggle inline) ─── */
+  .brand-bar {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--sidebar-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { flex: 1; min-width: 0; }
+  .brand-mark {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--sidebar-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .brand-name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15.5px;
+    line-height: 1.2;
+    color: #f1f5f9;
+    letter-spacing: -0.005em;
+  }
+  .brand-name em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--sidebar-active);
+  }
+
+  .lang-switch {
+    display: flex;
+    gap: 1px;
+    background: #1e293b;
+    padding: 2px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .lang-switch button {
+    background: transparent;
+    border: none;
+    color: var(--sidebar-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.06em;
+  }
+  .lang-switch button.active {
+    background: var(--sidebar-active);
+    color: #0c1c3d;
+    font-weight: 600;
+  }
+  .lang-switch button:not(.active):hover { color: #f1f5f9; }
+
+  /* ─── Search ─── */
+  .search-block {
+    padding: 12px 20px 14px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+  #search {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid var(--sidebar-border);
+    color: #f1f5f9;
+    padding: 8px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #search:focus { border-color: var(--sidebar-active); }
+  #search::placeholder { color: #475569; }
+
+  /* ─── Nav ─── */
+  nav {
+    padding: 10px 0 14px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+  .nav-group-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sidebar-dim);
+    padding: 12px 20px 4px;
+  }
+  .nav-sub-label {
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748b;
+    padding: 4px 20px 3px 28px;
+  }
+  nav a {
+    display: block;
+    padding: 7px 20px 7px 28px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  nav a:hover {
+    color: #f1f5f9;
+    background: rgba(255,255,255,0.03);
+  }
+  nav a.active {
+    color: var(--sidebar-active);
+    border-left-color: var(--sidebar-active);
+    background: rgba(96, 165, 250, 0.08);
+    font-weight: 500;
+  }
+  nav a .nav-meta {
+    float: right;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--sidebar-dim);
+    margin-top: 2px;
+  }
+
+  /* ─── Collapsible filters panel ─── */
+  .filters-panel { border-bottom: 1px solid var(--sidebar-border); }
+  .filters-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--sidebar-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: color 0.15s;
+  }
+  .filters-toggle:hover { color: #cbd5e1; }
+  .filters-chevron { font-size: 8px; transition: transform 0.2s; }
+  .filters-panel.open .filters-chevron { transform: rotate(180deg); }
+  .filters-content { display: none; padding: 0 20px 16px; }
+  .filters-panel.open .filters-content { display: block; }
+  .filter-group { margin-bottom: 12px; }
+  .filter-group:last-child { margin-bottom: 0; }
+  .filter-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+
+  .role-pills, .keywords-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .role-pill {
+    background: transparent;
+    border: 1px solid var(--sidebar-border);
+    color: var(--sidebar-text);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .role-pill.active {
+    background: var(--sidebar-active);
+    border-color: var(--sidebar-active);
+    color: #0c1c3d;
+    font-weight: 600;
+  }
+  .keyword-chip {
+    background: transparent;
+    border: 1px solid var(--sidebar-border);
+    color: var(--sidebar-text);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .keyword-chip:hover {
+    border-color: var(--sidebar-active);
+    color: var(--sidebar-active);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 20px;
+    border-top: 1px solid var(--sidebar-border);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--sidebar-dim);
+    letter-spacing: 0.06em;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     MAIN CONTENT
+     ═══════════════════════════════════════════════════════ */
+
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0;
+    max-width: calc(100vw - var(--sidebar-w));
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 56px 100px;
+  }
+
+  .breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 14px;
+  }
+  .breadcrumb .sep { margin: 0 8px; color: var(--border-strong); }
+
+  .page-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .page-title em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .page-intro {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .toolbar button {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toolbar button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ─── Section & scenarios ─── */
+
+  .section {
+    margin-bottom: 48px;
+    scroll-margin-top: 24px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--border-strong);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+  }
+  .section-header:hover { border-bottom-color: var(--accent); }
+  .section-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .section-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    flex: 1;
+  }
+  .section-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .section-btn {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .section-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .section-fold {
+    font-size: 12px;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .section.collapsed .section-fold { transform: rotate(-90deg); }
+  .section-body { transition: opacity 0.15s; }
+  .section.collapsed .section-body { display: none; }
+
+  .section-intro {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+    font-weight: 300;
+  }
+
+  .scenario {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    scroll-margin-top: 24px;
+  }
+  .scenario:hover {
+    border-color: var(--border-strong);
+  }
+  .scenario.open {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 4px 12px -4px rgba(26,26,29,0.06);
+  }
+  .scenario.hit {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(217, 117, 48, 0.15);
+  }
+  .scenario-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .scenario-id {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    min-width: 32px;
+  }
+  .scenario-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .scenario-tag.device { background: var(--tag-device); color: var(--tag-device-text); }
+  .scenario-tag.sale { background: var(--tag-sale); color: var(--tag-sale-text); }
+  .scenario-tag.topup { background: var(--tag-topup); color: var(--tag-topup-text); }
+  .scenario-tag.session { background: var(--tag-session); color: var(--tag-session-text); }
+  .scenario-tag.customer { background: var(--tag-customer); color: var(--tag-customer-text); }
+  .scenario-tag.refund { background: var(--tag-refund); color: var(--tag-refund-text); }
+  .scenario-tag.trouble { background: var(--tag-trouble); color: var(--tag-trouble-text); }
+  .scenario-tag.admin { background: var(--tag-admin); color: var(--tag-admin-text); }
+
+  .scenario-title {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    flex: 1;
+    color: var(--text);
+  }
+  .scenario-copy {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 4px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: color 0.15s;
+    opacity: 0;
+  }
+  .scenario:hover .scenario-copy { opacity: 1; }
+  .scenario-copy:hover { color: var(--accent); }
+  .scenario-copy.copied { color: var(--success); opacity: 1; }
+
+  .scenario-toggle {
+    color: var(--text-faint);
+    font-size: 18px;
+    transition: transform 0.2s;
+    line-height: 1;
+    padding: 0 4px;
+  }
+  .scenario.open .scenario-toggle { transform: rotate(45deg); color: var(--accent); }
+
+  .scenario-body {
+    display: none;
+    padding: 4px 20px 22px 20px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .scenario.open .scenario-body { display: block; animation: fadeIn 0.2s ease-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scenario-body p { margin-bottom: 12px; }
+  .scenario-body p:last-child { margin-bottom: 0; }
+  .scenario-body ul, .scenario-body ol { margin: 10px 0 14px 20px; }
+  .scenario-body li { margin-bottom: 6px; }
+  .scenario-body strong { font-weight: 600; color: var(--text); }
+  .scenario-body code, .scenario-body .ui {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--accent-deep);
+    font-weight: 500;
+  }
+  .scenario-body .callout {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 11px 15px;
+    margin: 14px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 13.5px;
+  }
+  .scenario-body .callout strong {
+    color: var(--accent-deep);
+    display: block;
+    margin-bottom: 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .scenario-body .xref {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px dotted var(--accent);
+  }
+  .scenario-body .xref:hover { background: var(--accent-soft); }
+  .scenario-body mark {
+    background: #fff0a0;
+    padding: 1px 3px;
+    border-radius: 2px;
+  }
+
+  .scenario.hidden { display: none; }
+  .section.hidden { display: none; }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-faint);
+    font-style: italic;
+  }
+
+  .placeholder-note {
+    background: var(--paper);
+    border: 1px dashed var(--border-strong);
+    padding: 40px 32px;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .placeholder-note strong {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════════════════ */
+
+  .menu-btn {
+    display: none;
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 100;
+    background: var(--sidebar-bg);
+    color: #f1f5f9;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    html, body { overflow-x: hidden; }
+    aside {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    aside.show { transform: translateX(0); }
+    main {
+      margin-left: 0;
+      max-width: 100vw;
+      transition: transform 0.25s ease;
+    }
+    body.menu-open main { transform: translateX(var(--sidebar-w)); }
+    body.menu-open .menu-btn { transform: translateX(var(--sidebar-w)); }
+    .menu-btn { display: block; transition: transform 0.25s ease; }
+    .page { padding: 72px 24px 80px; }
+    .page-title { font-size: 30px; }
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     PRINT
+     ═══════════════════════════════════════════════════════ */
+
+  @media print {
+    aside, .menu-btn, .toolbar, .section-actions, .scenario-copy, .scenario-toggle, .section-fold, .breadcrumb { display: none !important; }
+    main { margin: 0; max-width: 100%; }
+    body { background: white; font-size: 11pt; color: #000; }
+    .page { padding: 16px; max-width: 100%; }
+    .page-title { font-size: 22pt; margin-bottom: 10px; }
+    .page-intro { font-size: 11pt; margin-bottom: 16px; }
+    .section { margin-bottom: 20px; }
+    .section-header { cursor: default; border-bottom: 1.5pt solid #000; padding: 6px 0 6px; margin-bottom: 12px; }
+    .section-title { font-size: 14pt; font-weight: 600; }
+    .section.collapsed .section-body { display: block !important; }
+    .scenario { break-inside: avoid; border: 1px solid #bbb; margin-bottom: 4px; box-shadow: none !important; background: white; }
+    .scenario-body { display: block !important; padding: 4px 14px 12px; }
+    .scenario-head { border-bottom: 1px solid #eee; padding: 8px 14px; }
+    .scenario.hidden { display: none !important; }
+    .callout { page-break-inside: avoid; background: #f3f3f3 !important; border-left: 2pt solid #666; }
+    .scenario-title { font-weight: 600; }
+    a { color: #000; text-decoration: underline; }
+
+    /* Section-isolated print: hide everything except the marked section */
+    body.printing-section .section:not(.print-me) { display: none !important; }
+    body.printing-section .page-title,
+    body.printing-section .page-intro,
+    body.printing-section .no-results { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-btn" onclick="toggleMenu()">☰ MENU</button>
+
+<aside>
+  <div class="brand-bar">
+    <div class="brand">
+      <div class="brand-mark">Platform</div>
+      <div class="brand-name">Closed Loop <em>Referenz</em></div>
+    </div>
+    <div class="lang-switch">
+      <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+      <button id="lang-de" onclick="setLang('de')">DE</button>
+    </div>
+  </div>
+
+  <div class="search-block">
+    <input type="text" id="search" data-i18n-placeholder="search_placeholder" placeholder="Search…" oninput="runSearch(this.value)">
+  </div>
+
+  <nav id="nav"></nav>
+
+  <div class="filters-panel" id="filters-panel">
+    <button class="filters-toggle" onclick="toggleFilters()">
+      <span data-i18n="filters_label">Filters</span>
+      <span class="filters-chevron">▼</span>
+    </button>
+    <div class="filters-content">
+      <div class="filter-group">
+        <span class="filter-label" data-i18n="role_label">Filter by role</span>
+        <div class="role-pills" id="role-pills"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label" data-i18n="keywords_label">Quick keywords</span>
+        <div class="keywords-list" id="keywords-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div>CLR · <span data-i18n="footer_tag">Internal Reference</span></div>
+  </div>
+</aside>
+
+<main>
+  <div class="page" id="page"></div>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   CONTENT DATA
+   ═══════════════════════════════════════════════════════════════ */
+
+const UI = {
+  en: {
+    lang_label: "Language",
+    search_label: "Search",
+    search_placeholder: "Type a term…",
+    keywords_label: "Quick keywords",
+    role_label: "Filter by role",
+    footer_tag: "Internal Reference",
+    filters_label: "Filters",
+    print_all: "Print full guide",
+    print_section_btn: "Print",
+    expand_all: "Expand all",
+    collapse_all: "Collapse all",
+    print_section: "Print section",
+    copy_link: "Copy link",
+    copied: "Copied ✓",
+    no_results: "No scenarios match your search.",
+    breadcrumb_general: "General",
+    breadcrumb_onsite: "On Site",
+    breadcrumb_internops: "Intern Ops",
+    nav_general: "General",
+    nav_onsite: "On Site",
+    nav_internops: "Intern Ops",
+    nav_weezpay: "WeezPay",
+    nav_discovery: "Discovery",
+    role_all: "All",
+    role_vendor: "Vendor",
+    role_topup: "Top-Up",
+    role_supervisor: "Supervisor",
+    role_admin: "Admin",
+    tag_device: "Device",
+    tag_sale: "Sale",
+    tag_topup: "Top-Up",
+    tag_session: "Session",
+    tag_customer: "Customer",
+    tag_refund: "Refund",
+    tag_trouble: "Trouble",
+    tag_admin: "Admin"
+  },
+  de: {
+    lang_label: "Sprache",
+    search_label: "Suche",
+    search_placeholder: "Begriff eingeben…",
+    keywords_label: "Schnellstichwörter",
+    role_label: "Nach Rolle filtern",
+    footer_tag: "Interne Referenz",
+    filters_label: "Filter",
+    print_all: "Gesamte Anleitung drucken",
+    print_section_btn: "Drucken",
+    expand_all: "Alle ausklappen",
+    collapse_all: "Alle einklappen",
+    print_section: "Abschnitt drucken",
+    copy_link: "Link kopieren",
+    copied: "Kopiert ✓",
+    no_results: "Keine Szenarien gefunden.",
+    breadcrumb_general: "Allgemein",
+    breadcrumb_onsite: "Vor Ort",
+    breadcrumb_internops: "Interne Abläufe",
+    nav_general: "Allgemein",
+    nav_onsite: "Vor Ort",
+    nav_internops: "Interne Abläufe",
+    nav_weezpay: "WeezPay",
+    nav_discovery: "Entdeckung",
+    role_all: "Alle",
+    role_vendor: "Verkäufer",
+    role_topup: "Aufladung",
+    role_supervisor: "Supervisor",
+    role_admin: "Admin",
+    tag_device: "Gerät",
+    tag_sale: "Verkauf",
+    tag_topup: "Aufladen",
+    tag_session: "Sitzung",
+    tag_customer: "Kunde",
+    tag_refund: "Storno",
+    tag_trouble: "Problem",
+    tag_admin: "Admin"
+  }
+};
+
+const KEYWORDS = {
+  en: ["login","sale","refund","top-up","cash","card","EFTPOS","balance","split payment","insufficient funds","session","receipt","history","lost chip","sync","battery","location","banner colors","manager rights","identity"],
+  de: ["anmelden","verkauf","storno","aufladen","bargeld","karte","EC","guthaben","geteilte zahlung","nicht genug geld","sitzung","beleg","verlauf","verlorener chip","sync","akku","standort","bannerfarben","manager-rechte","identität"]
+};
+
+const PAGE = {
+  weezpay: {
+    title: { en: "WeezPay", de: "WeezPay" },
+    titleEm: { en: "", de: "" },
+    intro: {
+      en: "Practical reference for the SUNMI L2s terminal running the WeezPay cashless app. Organised by the moments you hit them in a shift — starting up, selling, topping up, handling queries, correcting mistakes, and troubleshooting. Open any card to expand. Use search or filter by role to narrow down.",
+      de: "Praktische Referenz für das SUNMI L2s-Terminal mit der bargeldlosen WeezPay-App. Geordnet nach den Momenten, in denen Sie sie während einer Schicht brauchen — Hochfahren, Verkaufen, Aufladen, Kundenanfragen, Korrekturen und Fehlerbehebung. Klicken Sie auf eine Karte, um sie zu öffnen. Nutzen Sie die Suche oder filtern Sie nach Rolle."
+    },
+    sections: [
+      // ═══ SECTION A ═══
+      {
+        id: "A",
+        title: { en: "Getting Started with the Terminal", de: "Erste Schritte mit dem Terminal" },
+        intro: {
+          en: "What every user needs to know at the start of a shift — regardless of role.",
+          de: "Was jeder Nutzer zu Schichtbeginn wissen muss — unabhängig von der Rolle."
+        },
+        scenarios: [
+          {
+            id: "A1", tag: "device", roles: ["all"],
+            title: { en: "Your SUNMI L2s Terminal at a Glance", de: "Ihr SUNMI L2s-Terminal im Überblick" },
+            body: {
+              en: `<p>The device is shockproof and runs roughly <strong>10 hours</strong> on a full charge. It charges via <span class="ui">USB-C</span> at the bottom — close the rubber cover over the port after charging so nothing gets in during service.</p>
+              <p>The <strong>power button</strong> sits on the right edge (wake/unlock). The <strong>NFC reader</strong> is on the lower half of the back — chips and wristbands go there, held flat for <strong>2–3 seconds</strong> when prompted.</p>`,
+              de: `<p>Das Gerät ist stoßfest und hält bei voller Ladung rund <strong>10 Stunden</strong>. Aufgeladen wird per <span class="ui">USB-C</span> an der Unterseite — schließen Sie die Gummiabdeckung nach dem Laden, damit während des Betriebs nichts in den Anschluss gelangt.</p>
+              <p>Der <strong>Ein-/Aus-Knopf</strong> befindet sich rechts am Gerät (Aufwecken/Entsperren). Der <strong>NFC-Leser</strong> liegt auf der unteren Hälfte der Rückseite — Chips und Armbänder flach anhalten, <strong>2–3 Sekunden</strong> ruhig halten.</p>`
+            }
+          },
+          {
+            id: "A2", tag: "device", roles: ["all"],
+            title: { en: "Checking Sync Status Before Your First Sale", de: "Sync-Status vor dem ersten Verkauf prüfen" },
+            body: {
+              en: `<p>On the authentication screen, your Point-of-Sale name shows at the bottom with a small coloured dot next to it.</p>
+              <ul>
+                <li><strong>Green</strong> — ready to go.</li>
+                <li><strong>Orange or red</strong> — sync is behind. Press and hold the dot until <span class="ui">Full Sync</span> appears. It refreshes the connection and returns to green.</li>
+              </ul>
+              <div class="callout"><strong>Do this every shift</strong>Check the sync dot before your first sale. A stale terminal causes problems later that are harder to unpick mid-rush.</div>`,
+              de: `<p>Auf dem Authentifizierungs-Bildschirm steht unten der Name Ihres Verkaufsstandorts, daneben ein kleiner farbiger Punkt.</p>
+              <ul>
+                <li><strong>Grün</strong> — einsatzbereit.</li>
+                <li><strong>Orange oder rot</strong> — Synchronisation hängt hinterher. Den Punkt gedrückt halten, bis <span class="ui">Full Sync</span> erscheint. Die Verbindung wird aktualisiert und der Punkt wird grün.</li>
+              </ul>
+              <div class="callout"><strong>Vor jeder Schicht</strong>Prüfen Sie den Sync-Punkt vor dem ersten Verkauf. Ein veraltetes Terminal verursacht später Probleme, die mitten im Ansturm schwer zu lösen sind.</div>`
+            }
+          },
+          {
+            id: "A3", tag: "device", roles: ["all"],
+            title: { en: "Logging In", de: "Anmelden" },
+            body: {
+              en: `<p>Scan your staff chip on the back of the device. The <span class="ui">Activities</span> menu appears — what you see depends on the rights on your chip (Sales, Top-Up, Manager, Sales Manager, Admin). See <a class="xref" data-xref="H5">H5</a> for the full hierarchy.</p>`,
+              de: `<p>Halten Sie Ihren Personalchip an die Rückseite des Geräts. Das Menü <span class="ui">Aktivitäten</span> erscheint — was Sie sehen, hängt von den Rechten Ihres Chips ab (Verkauf, Aufladen, Manager, Sales Manager, Admin). Die vollständige Hierarchie finden Sie unter <a class="xref" data-xref="H5">H5</a>.</p>`
+            }
+          },
+          {
+            id: "A4", tag: "device", roles: ["all"],
+            title: { en: "If the Device Shows Android Instead of WeezPay", de: "Wenn Android statt WeezPay angezeigt wird" },
+            body: {
+              en: `<p>Occasionally the app exits and you land on the Android settings or home screen. Press the round <strong>Home button</strong> at the bottom of the screen — it returns you to the WeezPay authentication screen. No reboot needed.</p>`,
+              de: `<p>Gelegentlich wird die App beendet und Sie landen auf dem Android-Startbildschirm oder in den Einstellungen. Drücken Sie den runden <strong>Home-Knopf</strong> unten am Bildschirm — er bringt Sie zurück zur WeezPay-Anmeldeseite. Ein Neustart ist nicht nötig.</p>`
+            }
+          },
+          {
+            id: "A5", tag: "device", roles: ["vendor","topup"],
+            title: { en: "Reading the Banner Colours at a Glance", de: "Bannerfarben auf einen Blick lesen" },
+            body: {
+              en: `<p>The banner at the top of the sales screen is your status signal:</p>
+              <ul>
+                <li><strong>Light blue</strong> — cart is empty; safe to scan a chip just to check a balance.</li>
+                <li><strong>Orange</strong> — cart has items; total is shown.</li>
+                <li><strong>Green</strong> — payment (or refund) went through successfully.</li>
+                <li><strong>Red</strong> — error, usually insufficient funds.</li>
+                <li><strong>Purple</strong> — cancel/refund mode is active.</li>
+              </ul>
+              <p>See the visual cheat sheet at the top of this page.</p>`,
+              de: `<p>Das Banner oben im Verkaufsbildschirm ist Ihr Status-Signal:</p>
+              <ul>
+                <li><strong>Hellblau</strong> — Warenkorb leer; sicher, einen Chip nur zur Guthabenprüfung zu scannen.</li>
+                <li><strong>Orange</strong> — Warenkorb enthält Artikel; der Gesamtbetrag wird angezeigt.</li>
+                <li><strong>Grün</strong> — Zahlung (oder Rückerstattung) erfolgreich.</li>
+                <li><strong>Rot</strong> — Fehler, meist unzureichendes Guthaben.</li>
+                <li><strong>Lila</strong> — Storno-/Rückerstattungsmodus aktiv.</li>
+              </ul>
+              <p>Siehe visuelle Übersicht oben auf dieser Seite.</p>`
+            }
+          },
+          {
+            id: "A6", tag: "device", roles: ["all"],
+            title: { en: "German and English Interface", de: "Deutsche und englische Oberfläche" },
+            body: {
+              en: `<p>The UI labels appear in either German or English depending on terminal configuration (e.g., <span class="ui">Verkaufen / Sale</span>, <span class="ui">Sitzung beenden / Close session</span>, <span class="ui">Storniere eine Transaktion / Cancel a transaction</span>). The workflow is identical — only the words change. This reference shows both where relevant.</p>`,
+              de: `<p>Die Beschriftungen der Benutzeroberfläche erscheinen je nach Terminal-Konfiguration auf Deutsch oder Englisch (z. B. <span class="ui">Verkaufen / Sale</span>, <span class="ui">Sitzung beenden / Close session</span>, <span class="ui">Storniere eine Transaktion / Cancel a transaction</span>). Der Arbeitsablauf ist identisch — nur die Worte ändern sich. Diese Referenz zeigt an den relevanten Stellen beide.</p>`
+            }
+          },
+          {
+            id: "A7", tag: "device", roles: ["vendor","topup","supervisor"],
+            title: { en: "Moving Your Terminal to a Different Stand", de: "Terminal an einen anderen Stand verlegen" },
+            body: {
+              en: `<p>If you've been reassigned to cover another booth, the terminal needs to be reconfigured so the correct product catalogue appears.</p>
+              <ol>
+                <li>From Activities → <span class="ui">Personal / Staff</span> → <span class="ui">Konfigurieren / Configure</span> → <span class="ui">Für Verkauf konfigurieren / Configure for sale</span>.</li>
+                <li>A list of venue locations appears — tap the new one (e.g., <em>Verkaufsstandort 2.0</em>).</li>
+                <li>Scan an authorised staff chip to confirm.</li>
+              </ol>
+              <p>When you go back to <span class="ui">Sell</span>, the catalogue will match the new stand.</p>`,
+              de: `<p>Wenn Sie an einen anderen Stand versetzt wurden, muss das Terminal neu konfiguriert werden, damit der richtige Produktkatalog erscheint.</p>
+              <ol>
+                <li>In Aktivitäten → <span class="ui">Personal</span> → <span class="ui">Konfigurieren</span> → <span class="ui">Für Verkauf konfigurieren</span>.</li>
+                <li>Eine Liste der Verkaufsstandorte erscheint — tippen Sie auf den neuen (z. B. <em>Verkaufsstandort 2.0</em>).</li>
+                <li>Einen autorisierten Personalchip scannen, um zu bestätigen.</li>
+              </ol>
+              <p>Zurück im <span class="ui">Verkaufen</span>-Bildschirm passt der Katalog zum neuen Stand.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION B ═══
+      {
+        id: "B",
+        title: { en: "Selling (Bartenders & Food Vendors)", de: "Verkaufen (Barkeeper & Essensverkäufer)" },
+        intro: {
+          en: "The core flows you'll run hundreds of times a shift. Speed here comes from knowing the banner colours (A5) and your catalogue layout.",
+          de: "Die Kernabläufe, die Sie pro Schicht hunderte Male durchlaufen. Geschwindigkeit entsteht durch Kenntnis der Bannerfarben (A5) und Ihres Katalog-Layouts."
+        },
+        scenarios: [
+          {
+            id: "B1", tag: "sale", roles: ["vendor"],
+            title: { en: "Taking a Standard Order from the Menu", de: "Standard-Bestellung über den Katalog" },
+            body: {
+              en: `<p>From Activities → <span class="ui">Sale / Verkauf</span>. Tap product icons to add them to the cart — tap again for higher quantities. The orange banner at the top shows the running total.</p>
+              <p>Announce the price and have the customer hold their chip to the back of the device for 2–3 seconds. The banner turns <strong>green</strong> and shows their new remaining balance. Hand over the order.</p>`,
+              de: `<p>Aktivitäten → <span class="ui">Verkauf / Sale</span>. Produktsymbole antippen, um sie in den Warenkorb zu legen — erneut tippen, um die Menge zu erhöhen. Das orange Banner oben zeigt den laufenden Gesamtbetrag.</p>
+              <p>Preis ansagen und den Kunden bitten, den Chip 2–3 Sekunden an die Rückseite zu halten. Das Banner wird <strong>grün</strong> und zeigt das neue Restguthaben. Ware übergeben.</p>`
+            }
+          },
+          {
+            id: "B2", tag: "sale", roles: ["vendor"],
+            title: { en: "Navigating a Large Product Catalogue", de: "Im großen Produktkatalog navigieren" },
+            body: {
+              en: `<p>Catalogues can be big. You can scroll the grid <strong>up/down and left/right</strong> to find items. On a busy stand, learn the layout of your most common items early in the shift — speed comes from muscle memory, not searching.</p>`,
+              de: `<p>Kataloge können groß sein. Das Raster lässt sich <strong>nach oben/unten und links/rechts</strong> scrollen. An einem belebten Stand lernen Sie das Layout Ihrer häufigsten Artikel früh in der Schicht — Geschwindigkeit kommt aus dem Muskelgedächtnis, nicht aus dem Suchen.</p>`
+            }
+          },
+          {
+            id: "B3", tag: "sale", roles: ["vendor"],
+            title: { en: "Selling at a Custom Price (Flexible Pricing)", de: "Verkauf mit flexiblem Preis" },
+            body: {
+              en: `<p>Some stands don't use a fixed catalogue — you charge whatever the order comes to.</p>
+              <ol>
+                <li>Type the amount on the keypad.</li>
+                <li>Press the green <span class="ui">✓ / OK</span> button to confirm.</li>
+                <li>Announce the cost and scan the customer's chip.</li>
+              </ol>
+              <p>Same green banner = same success. The transaction is logged as a cashless sale like any other.</p>`,
+              de: `<p>Manche Stände nutzen keinen festen Katalog — Sie berechnen den Betrag direkt.</p>
+              <ol>
+                <li>Betrag auf der Tastatur eingeben.</li>
+                <li>Mit der grünen <span class="ui">✓ / OK</span>-Taste bestätigen.</li>
+                <li>Preis ansagen und den Chip des Kunden scannen.</li>
+              </ol>
+              <p>Gleiches grünes Banner = gleicher Erfolg. Die Transaktion wird wie jeder andere bargeldlose Verkauf protokolliert.</p>`
+            }
+          },
+          {
+            id: "B4", tag: "sale", roles: ["vendor"],
+            title: { en: "Fixing the Cart", de: "Warenkorb korrigieren" },
+            body: {
+              en: `<ul>
+                <li><strong>Remove one item</strong> — tap the red <span class="ui">−</span> next to it in the cart.</li>
+                <li><strong>See what's currently in the cart</strong> — tap the cart icon in the top-left.</li>
+                <li><strong>Clear everything</strong> — tap the <span class="ui">X</span> in the top-right corner.</li>
+              </ul>
+              <p>The cart resets to €0.00 and you start fresh.</p>`,
+              de: `<ul>
+                <li><strong>Einzelnen Artikel entfernen</strong> — rotes <span class="ui">−</span> neben dem Artikel antippen.</li>
+                <li><strong>Warenkorb ansehen</strong> — Warenkorb-Symbol oben links antippen.</li>
+                <li><strong>Alles löschen</strong> — <span class="ui">X</span> oben rechts antippen.</li>
+              </ul>
+              <p>Der Warenkorb wird auf 0,00 € zurückgesetzt und Sie beginnen von vorn.</p>`
+            }
+          },
+          {
+            id: "B5", tag: "sale", roles: ["vendor"],
+            title: { en: "When the Chip Doesn't Have Enough Money", de: "Wenn der Chip nicht genug Guthaben hat" },
+            body: {
+              en: `<p>The banner turns <strong>red</strong>, showing the exact shortfall (e.g. <em>"Dem Chip fehlt 17,00 €"</em>). Two options appear:</p>
+              <ol>
+                <li><span class="ui">Kauf abbrechen / Cancel purchase</span> — nothing gets charged.</li>
+                <li><span class="ui">Führen Sie es mit einem anderen Chip fort / Continue with another chip</span> — opens split-payment mode. See <a class="xref" data-xref="B6">B6</a>.</li>
+              </ol>`,
+              de: `<p>Das Banner wird <strong>rot</strong> und zeigt den genauen Fehlbetrag (z. B. <em>„Dem Chip fehlt 17,00 €"</em>). Zwei Optionen erscheinen:</p>
+              <ol>
+                <li><span class="ui">Kauf abbrechen</span> — nichts wird abgebucht.</li>
+                <li><span class="ui">Führen Sie es mit einem anderen Chip fort</span> — öffnet den Split-Payment-Modus. Siehe <a class="xref" data-xref="B6">B6</a>.</li>
+              </ol>`
+            }
+          },
+          {
+            id: "B6", tag: "sale", roles: ["vendor"],
+            title: { en: "Splitting Payment Across Two Chips", de: "Zahlung auf zwei Chips aufteilen" },
+            body: {
+              en: `<p>From the red insufficient-funds screen, tap <span class="ui">Continue with another chip</span>. The terminal switches to <strong>2-Chip-Zahlung</strong> mode.</p>
+              <ol>
+                <li>Scan the <strong>second chip</strong> to cover the gap.</li>
+                <li>Rescan the <strong>first chip</strong> to close the transaction.</li>
+              </ol>
+              <p>The banner turns green and shows "Zahlung erfolgreich". The log records it as a split cashless payment.</p>
+              <div class="callout"><strong>No supervisor needed</strong>Any vendor can handle a split payment. Don't escalate unless there's a different problem.</div>`,
+              de: `<p>Im roten Fehler-Bildschirm auf <span class="ui">Führen Sie es mit einem anderen Chip fort</span> tippen. Das Terminal wechselt in den <strong>2-Chip-Zahlung</strong>-Modus.</p>
+              <ol>
+                <li><strong>Zweiten Chip</strong> scannen, um den Fehlbetrag zu decken.</li>
+                <li><strong>Ersten Chip</strong> erneut scannen, um die Transaktion abzuschließen.</li>
+              </ol>
+              <p>Das Banner wird grün und zeigt „Zahlung erfolgreich". Die Transaktion wird als geteilte bargeldlose Zahlung protokolliert.</p>
+              <div class="callout"><strong>Kein Supervisor nötig</strong>Jeder Verkäufer kann eine geteilte Zahlung abwickeln. Nur bei anderen Problemen eskalieren.</div>`
+            }
+          },
+          {
+            id: "B7", tag: "sale", roles: ["vendor"],
+            title: { en: "Checking a Customer's Balance Without Selling", de: "Guthaben prüfen, ohne zu verkaufen" },
+            body: {
+              en: `<p>Customers often ask before ordering. Make sure the cart is <strong>empty</strong> (banner is <strong>light blue</strong>) and simply scan their chip. The balance appears — nothing gets charged.</p>`,
+              de: `<p>Kunden fragen oft vor der Bestellung. Stellen Sie sicher, dass der Warenkorb <strong>leer</strong> ist (Banner ist <strong>hellblau</strong>) und scannen Sie einfach den Chip. Das Guthaben wird angezeigt — nichts wird abgebucht.</p>`
+            }
+          },
+          {
+            id: "B8", tag: "sale", roles: ["vendor"],
+            title: { en: "Peeking at Your Last Sale (Eye Icon)", de: "Letzten Verkauf prüfen (Augen-Symbol)" },
+            body: {
+              en: `<p>If a customer questions the amount or you want to double-check what just went through, tap the <strong>eye icon</strong> in the top-left corner of the sales screen. It opens the details of the most recent completed transaction. Fast sanity check, no menu diving.</p>`,
+              de: `<p>Wenn ein Kunde den Betrag hinterfragt oder Sie die letzte Buchung gegenprüfen möchten, tippen Sie auf das <strong>Augen-Symbol</strong> oben links im Verkaufsbildschirm. Es zeigt die Details der zuletzt abgeschlossenen Transaktion. Schneller Faktencheck ohne Menüsuche.</p>`
+            }
+          },
+          {
+            id: "B9", tag: "sale", roles: ["vendor"],
+            title: { en: "Reviewing Earlier Sales This Shift", de: "Frühere Verkäufe in der Schicht ansehen" },
+            body: {
+              en: `<p>For a broader look at what you've rung up, go to <span class="ui">Transaction history / Transaktionshistorie</span>. A chronological list of recent transactions appears. Tap any one to open its full receipt view: itemised list, reference number, date, time, location, and wallet ID. Useful when a customer returns later and says "you charged me wrong at 3pm".</p>`,
+              de: `<p>Für einen umfassenderen Blick auf Ihre Buchungen gehen Sie zu <span class="ui">Transaktionshistorie / Transaction history</span>. Eine chronologische Liste aktueller Transaktionen erscheint. Tippen Sie auf einen Eintrag, um die vollständige Beleg-Ansicht zu öffnen: Einzelposten, Referenznummer, Datum, Uhrzeit, Standort und Wallet-ID. Nützlich, wenn ein Kunde später zurückkommt und sagt „Sie haben mir um 15 Uhr falsch abgebucht".</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION C ═══
+      {
+        id: "C",
+        title: { en: "Top-Ups (Cash Desk & Bank Stations)", de: "Aufladungen (Kasse & Bank-Stationen)" },
+        intro: {
+          en: "Adding digital credit to chips. Cash is simple; card has a two-device workflow that's the most common source of errors.",
+          de: "Digitales Guthaben auf Chips laden. Bargeld ist einfach; Karte hat einen Zwei-Geräte-Ablauf, der die häufigste Fehlerquelle ist."
+        },
+        scenarios: [
+          {
+            id: "C1", tag: "topup", roles: ["topup"],
+            title: { en: "Cash Top-Up", de: "Aufladung per Bargeld" },
+            body: {
+              en: `<ol>
+                <li>From Activities → <span class="ui">Top up / Aufladen</span>.</li>
+                <li>Enter the amount on the keypad.</li>
+                <li>Press the green <span class="ui">Bargeld / CAS</span> button.</li>
+                <li><strong>Take the cash from the customer first</strong> — physically in hand before you proceed.</li>
+                <li>Have them hold their chip to the back for 3 seconds.</li>
+              </ol>
+              <p>Screen turns green, new total balance shown.</p>
+              <div class="callout"><strong>Cash first, always</strong>Never scan before the cash is in your hand. Once the chip is loaded there's no easy reversal if the customer walks off.</div>`,
+              de: `<ol>
+                <li>Aktivitäten → <span class="ui">Aufladen / Top up</span>.</li>
+                <li>Betrag auf der Tastatur eingeben.</li>
+                <li>Grüne Taste <span class="ui">Bargeld / CAS</span> drücken.</li>
+                <li><strong>Bargeld zuerst vom Kunden entgegennehmen</strong> — physisch in der Hand, bevor Sie fortfahren.</li>
+                <li>Kunden bitten, den Chip 3 Sekunden an die Rückseite zu halten.</li>
+              </ol>
+              <p>Der Bildschirm wird grün, das neue Guthaben wird angezeigt.</p>
+              <div class="callout"><strong>Immer zuerst Bargeld</strong>Niemals scannen, bevor das Geld in Ihrer Hand ist. Ist der Chip einmal geladen, gibt es keine einfache Rückabwicklung, wenn der Kunde abhaut.</div>`
+            }
+          },
+          {
+            id: "C2", tag: "topup", roles: ["topup"],
+            title: { en: "Card Top-Up (Two-Device Workflow)", de: "Aufladung per Karte (Zwei-Geräte-Ablauf)" },
+            body: {
+              en: `<p>This is the one most commonly done wrong. <strong>Two separate terminals</strong> are involved: the WeezPay SUNMI device and the bank's EFTPOS card reader. They are not linked — you coordinate them manually.</p>
+              <ol>
+                <li>On the WeezPay device, enter the amount and press the green <span class="ui">CB / Card</span> button.</li>
+                <li>Switch to the <strong>EFTPOS terminal</strong> and charge the customer's bank card for that exact amount.</li>
+                <li><strong>Wait for the EFTPOS checkmark</strong> confirming the card payment cleared. Do <em>not</em> scan the chip before this.</li>
+                <li>Only after the bank payment is confirmed, scan the customer's WeezPay chip on the SUNMI device. Funds load onto the chip.</li>
+              </ol>
+              <div class="callout"><strong>Classic error</strong>Skipping step 3. If the bank payment fails after you've already loaded the chip, you've given away credit for free.</div>`,
+              de: `<p>Das ist der Ablauf, bei dem am häufigsten Fehler passieren. <strong>Zwei separate Terminals</strong> sind beteiligt: das WeezPay-SUNMI-Gerät und das EC-Kartenterminal der Bank. Sie sind nicht verbunden — Sie koordinieren sie manuell.</p>
+              <ol>
+                <li>Am WeezPay-Gerät Betrag eingeben und grüne <span class="ui">CB / Card</span>-Taste drücken.</li>
+                <li>Zum <strong>EC-Terminal</strong> wechseln und die Bankkarte des Kunden mit genau diesem Betrag belasten.</li>
+                <li><strong>Auf das Häkchen am EC-Terminal warten</strong>, das die erfolgreiche Kartenzahlung bestätigt. Den Chip <em>nicht</em> vorher scannen.</li>
+                <li>Erst nachdem die Kartenzahlung bestätigt ist, den WeezPay-Chip am SUNMI-Gerät scannen. Das Guthaben wird geladen.</li>
+              </ol>
+              <div class="callout"><strong>Klassischer Fehler</strong>Schritt 3 überspringen. Wenn die Kartenzahlung fehlschlägt, nachdem Sie den Chip bereits geladen haben, haben Sie Guthaben verschenkt.</div>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION D ═══
+      {
+        id: "D",
+        title: { en: "Sessions (Shift Management)", de: "Sitzungen (Schichtverwaltung)" },
+        intro: {
+          en: "Checking performance during a shift and closing the session when you're done.",
+          de: "Leistung während der Schicht prüfen und die Sitzung am Ende ordnungsgemäß beenden."
+        },
+        scenarios: [
+          {
+            id: "D1", tag: "session", roles: ["vendor","topup","supervisor"],
+            title: { en: "Checking Mid-Shift Performance", de: "Mitten in der Schicht Leistung prüfen" },
+            body: {
+              en: `<ol>
+                <li>Top-left hidden menu → <span class="ui">Session data / Sitzungsdaten</span>.</li>
+                <li>Scan an authorised staff chip.</li>
+              </ol>
+              <p>You'll see: opening time, session ID, number of transactions, cancellations, total revenue, and tips.</p>`,
+              de: `<ol>
+                <li>Verstecktes Menü oben links → <span class="ui">Sitzungsdaten / Session data</span>.</li>
+                <li>Einen autorisierten Personalchip scannen.</li>
+              </ol>
+              <p>Angezeigt werden: Öffnungszeit, Sitzungs-ID, Anzahl Transaktionen, Stornierungen, Gesamtumsatz und Trinkgeld.</p>`
+            }
+          },
+          {
+            id: "D2", tag: "session", roles: ["vendor","topup","supervisor"],
+            title: { en: "Getting an Itemised Sales Breakdown", de: "Detaillierte Verkaufsübersicht abrufen" },
+            body: {
+              en: `<p>From the Session data screen, tap the green <span class="ui">Verkaufsdetails / Sales details</span> button at the bottom. You get a categorised list — Food, Deposit items (<em>Pfandartikel</em>), etc. — with counts of each item sold in the current session.</p>`,
+              de: `<p>Im Sitzungsdaten-Bildschirm unten die grüne Taste <span class="ui">Verkaufsdetails / Sales details</span> antippen. Sie erhalten eine kategorisierte Liste — Speisen, Pfandartikel usw. — mit den verkauften Stückzahlen der aktuellen Sitzung.</p>`
+            }
+          },
+          {
+            id: "D3", tag: "session", roles: ["vendor"],
+            title: { en: "Ending a Sales Shift", de: "Verkaufsschicht beenden" },
+            body: {
+              en: `<ol>
+                <li>Top-left menu → <span class="ui">Close session / Sitzung beenden</span>.</li>
+                <li>A summary pop-up shows total cashless sales and total refunds for the session (e.g. <em>EUR: 89.00 €, Refunds: −20.00 €</em>).</li>
+                <li>Tap <span class="ui">Close / SCHLIESSEN</span> to log out.</li>
+              </ol>
+              <p>Terminal returns to the authentication screen, ready for the next user.</p>`,
+              de: `<ol>
+                <li>Menü oben links → <span class="ui">Sitzung beenden / Close session</span>.</li>
+                <li>Ein Zusammenfassungs-Pop-up zeigt die bargeldlosen Gesamtumsätze und Gesamtstornierungen der Sitzung (z. B. <em>EUR: 89,00 €, Stornos: −20,00 €</em>).</li>
+                <li><span class="ui">SCHLIESSEN / Close</span> antippen, um sich abzumelden.</li>
+              </ol>
+              <p>Das Terminal kehrt zum Anmeldebildschirm zurück, bereit für den nächsten Nutzer.</p>`
+            }
+          },
+          {
+            id: "D4", tag: "session", roles: ["topup"],
+            title: { en: "Ending a Top-Up Shift", de: "Aufladeschicht beenden" },
+            body: {
+              en: `<p>Same route: top-left menu → <span class="ui">Close session</span>. The summary here breaks out <strong>cash top-ups</strong> and <strong>card top-ups</strong> separately for the session — essential for end-of-shift cash reconciliation at the desk.</p>`,
+              de: `<p>Gleicher Weg: Menü oben links → <span class="ui">Sitzung beenden</span>. Die Zusammenfassung unterteilt hier <strong>Bargeld-Aufladungen</strong> und <strong>Karten-Aufladungen</strong> der Sitzung separat — wesentlich für die Kassenabrechnung am Schichtende.</p>`
+            }
+          },
+          {
+            id: "D5", tag: "session", roles: ["vendor","topup"],
+            title: { en: "Ending an Empty Session", de: "Leere Sitzung beenden" },
+            body: {
+              en: `<p>Same menu. If nothing was processed, the pop-up reads <em>"No transaction has been made during this session"</em>. Tap <span class="ui">Close</span> and log out.</p>`,
+              de: `<p>Gleiches Menü. Wurde nichts verarbeitet, liest man im Pop-up <em>„No transaction has been made during this session"</em>. <span class="ui">SCHLIESSEN</span> antippen und abmelden.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION E ═══
+      {
+        id: "E",
+        title: { en: "Customer Queries at the Counter", de: "Kundenanfragen am Tresen" },
+        intro: {
+          en: "Common questions customers ask while waiting in line — fast answers that don't slow the queue.",
+          de: "Häufige Fragen, die Kunden in der Schlange stellen — schnelle Antworten, die den Betrieb nicht bremsen."
+        },
+        scenarios: [
+          {
+            id: "E1", tag: "customer", roles: ["vendor"],
+            title: { en: `"What Did I Buy Earlier?"`, de: `„Was habe ich vorher gekauft?"` },
+            body: {
+              en: `<p>Top-left menu → <span class="ui">History / Verlauf</span>. Scan the customer's chip. Their name, current balance, and a scrollable chronological list of every purchase, refund, and top-up appears with timestamps.</p>`,
+              de: `<p>Menü oben links → <span class="ui">Verlauf / History</span>. Chip des Kunden scannen. Name, aktuelles Guthaben und eine scrollbare chronologische Liste aller Käufe, Stornierungen und Aufladungen mit Zeitstempeln werden angezeigt.</p>`
+            }
+          },
+          {
+            id: "E2", tag: "customer", roles: ["vendor"],
+            title: { en: `"Can I Get a Receipt?"`, de: `„Kann ich einen Beleg bekommen?"` },
+            body: {
+              en: `<ol>
+                <li>Go to <span class="ui">Transaction history / Transaktionshistorie</span>.</li>
+                <li>Tap the specific transaction to open its details.</li>
+                <li>Tap <span class="ui">Actions</span> at the bottom-right.</li>
+              </ol>
+              <p>Three options appear:</p>
+              <ul>
+                <li><strong>QR code</strong> — customer scans it with their phone.</li>
+                <li><strong>Mail</strong> — enter their email; sent digitally.</li>
+                <li><strong>Print</strong> — sends to a connected receipt printer.</li>
+              </ul>`,
+              de: `<ol>
+                <li>Zu <span class="ui">Transaktionshistorie / Transaction history</span> gehen.</li>
+                <li>Die betreffende Transaktion antippen, um die Details zu öffnen.</li>
+                <li>Unten rechts <span class="ui">Actions</span> antippen.</li>
+              </ol>
+              <p>Drei Optionen erscheinen:</p>
+              <ul>
+                <li><strong>QR-Code</strong> — der Kunde scannt ihn mit dem Handy.</li>
+                <li><strong>Mail</strong> — E-Mail-Adresse eingeben; wird digital versendet.</li>
+                <li><strong>Drucken</strong> — an einen angeschlossenen Belegdrucker senden.</li>
+              </ul>`
+            }
+          },
+          {
+            id: "E3", tag: "customer", roles: ["vendor"],
+            title: { en: `"How Much Is Left on My Chip?"`, de: `„Wie viel ist noch auf meinem Chip?"` },
+            body: {
+              en: `<p>See <a class="xref" data-xref="B7">B7</a> — empty cart (light blue banner), scan the chip. Takes three seconds.</p>`,
+              de: `<p>Siehe <a class="xref" data-xref="B7">B7</a> — leerer Warenkorb (hellblaues Banner), Chip scannen. Dauert drei Sekunden.</p>`
+            }
+          },
+          {
+            id: "E4", tag: "customer", roles: ["vendor"],
+            title: { en: `"Can I Pay with Two Chips?"`, de: `„Kann ich mit zwei Chips zahlen?"` },
+            body: {
+              en: `<p>Yes. See <a class="xref" data-xref="B5">B5</a> / <a class="xref" data-xref="B6">B6</a> — built in, no supervisor needed.</p>`,
+              de: `<p>Ja. Siehe <a class="xref" data-xref="B5">B5</a> / <a class="xref" data-xref="B6">B6</a> — integriert, kein Supervisor nötig.</p>`
+            }
+          },
+          {
+            id: "E5", tag: "customer", roles: ["vendor"],
+            title: { en: `"My Chip Isn't Working"`, de: `„Mein Chip funktioniert nicht"` },
+            body: {
+              en: `<ol>
+                <li>Check your own sync status (<a class="xref" data-xref="A2">A2</a>) — a stalled terminal can look like a chip problem.</li>
+                <li>Try scanning again, holding the chip flat for the full 2–3 seconds.</li>
+                <li>If it still fails, escalate to a supervisor — they can run <a class="xref" data-xref="H1">Check Chip (H1)</a> to see if the chip itself is faulty.</li>
+              </ol>`,
+              de: `<ol>
+                <li>Eigenen Sync-Status prüfen (<a class="xref" data-xref="A2">A2</a>) — ein hängendes Terminal kann wie ein Chipproblem aussehen.</li>
+                <li>Erneut scannen, den Chip flach und ruhig für volle 2–3 Sekunden halten.</li>
+                <li>Funktioniert es weiterhin nicht, an einen Supervisor eskalieren — dieser kann <a class="xref" data-xref="H1">Chip kontrollieren (H1)</a> ausführen, um zu prüfen, ob der Chip selbst defekt ist.</li>
+              </ol>`
+            }
+          },
+          {
+            id: "E6", tag: "customer", roles: ["vendor","supervisor"],
+            title: { en: `"I Lost My Chip" / "It's Damaged"`, de: `„Ich habe meinen Chip verloren" / „Er ist kaputt"` },
+            body: {
+              en: `<p>Escalate to a supervisor. They can use <a class="xref" data-xref="H3">Transfer Chip (H3)</a> to move the balance from the old chip to a new one — as long as the old chip is at least partially readable. If it's completely dead and the customer has an online account (<a class="xref" data-xref="H4">H4</a>), the balance may be recoverable that way instead.</p>`,
+              de: `<p>An einen Supervisor eskalieren. Dieser kann mit <a class="xref" data-xref="H3">Chip übertragen (H3)</a> das Guthaben vom alten auf einen neuen Chip verschieben — solange der alte Chip zumindest teilweise lesbar ist. Ist er komplett tot und der Kunde hat ein Online-Konto (<a class="xref" data-xref="H4">H4</a>), lässt sich das Guthaben darüber möglicherweise wiederherstellen.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION F ═══
+      {
+        id: "F",
+        title: { en: "Refunds & Corrections", de: "Stornierungen & Korrekturen" },
+        intro: {
+          en: "Reversing a sale. Most common case is a vendor starting the flow and calling over a supervisor to authorise.",
+          de: "Einen Verkauf rückgängig machen. Der häufigste Fall: Der Verkäufer beginnt den Ablauf und ruft einen Supervisor zur Autorisierung."
+        },
+        scenarios: [
+          {
+            id: "F1", tag: "refund", roles: ["vendor","supervisor"],
+            title: { en: "Cancelling a Transaction (Vendor-Initiated)", de: "Transaktion stornieren (durch Verkäufer gestartet)" },
+            body: {
+              en: `<p>The common case: a customer comes back to a vendor with a refund request. Vendor starts the flow on their own terminal, supervisor authorises, vendor completes it.</p>
+              <ol>
+                <li><strong>Vendor opens Cancel mode.</strong> Two ways:
+                  <ul>
+                    <li><strong>Menu route:</strong> top-left hidden menu → <span class="ui">Cancel a transaction / Storniere eine Transaktion</span>.</li>
+                    <li><strong>Quick route:</strong> press and hold the <strong>light blue banner</strong> at the top of the sales screen for one second until a menu appears → Cancel a transaction.</li>
+                  </ul>
+                </li>
+                <li><strong>Device prompts: "Scan manager chip".</strong> Vendor's own chip doesn't have the right — this is deliberate (see <a class="xref" data-xref="F3">F3</a>).</li>
+                <li><strong>Vendor calls a supervisor over</strong> (radio, wave, runner — whatever the venue uses).</li>
+                <li><strong>Supervisor scans their chip</strong> on the back of the device. Banner turns <strong>purple</strong> — <em>"Abbrechen — Wählen Sie einen Artikel"</em>.</li>
+                <li><strong>Vendor selects the items being refunded</strong> by tapping them in the catalogue. Cart total goes negative (e.g. −€20.00). The vendor does this because they know the order; the supervisor just authorised.</li>
+                <li><strong>Customer scans their chip</strong> for 3 seconds.</li>
+              </ol>
+              <p>Banner turns green, <em>"Stornierung erfolgreich / Cancel Successful"</em> appears, refund is credited. Terminal returns to standard sale mode automatically.</p>
+              <div class="callout"><strong>If no supervisor is available</strong>Note the transaction ID via <a class="xref" data-xref="B9">B9</a> (transaction history) and process the refund once a supervisor can attend. Do not promise the customer an immediate refund if there's no one authorised nearby.</div>`,
+              de: `<p>Der häufigste Fall: Ein Kunde kommt mit einer Rückerstattungsbitte zum Verkäufer zurück. Der Verkäufer beginnt am eigenen Terminal, der Supervisor autorisiert, der Verkäufer schließt ab.</p>
+              <ol>
+                <li><strong>Verkäufer öffnet den Storno-Modus.</strong> Zwei Wege:
+                  <ul>
+                    <li><strong>Menü-Weg:</strong> Verstecktes Menü oben links → <span class="ui">Storniere eine Transaktion / Cancel a transaction</span>.</li>
+                    <li><strong>Schnell-Weg:</strong> Das <strong>hellblaue Banner</strong> oben im Verkaufsbildschirm eine Sekunde gedrückt halten, bis ein Menü erscheint → Transaktion stornieren.</li>
+                  </ul>
+                </li>
+                <li><strong>Gerät fordert: „Manager-Chip scannen".</strong> Der eigene Chip des Verkäufers hat dieses Recht nicht — das ist bewusst so (siehe <a class="xref" data-xref="F3">F3</a>).</li>
+                <li><strong>Verkäufer ruft einen Supervisor herbei</strong> (Funk, Handzeichen, Laufer — je nach Veranstaltungssetup).</li>
+                <li><strong>Supervisor scannt seinen Chip</strong> an der Rückseite des Geräts. Banner wird <strong>lila</strong> — <em>„Abbrechen — Wählen Sie einen Artikel"</em>.</li>
+                <li><strong>Verkäufer wählt die zu erstattenden Artikel</strong>, indem er sie im Katalog antippt. Warenkorb-Summe wird negativ (z. B. −20,00 €). Der Verkäufer macht das, weil er die Bestellung kennt; der Supervisor hat lediglich autorisiert.</li>
+                <li><strong>Kunde scannt seinen Chip</strong> 3 Sekunden lang.</li>
+              </ol>
+              <p>Banner wird grün, <em>„Stornierung erfolgreich / Cancel Successful"</em> erscheint, Erstattung gutgeschrieben. Das Terminal kehrt automatisch in den Standard-Verkaufsmodus zurück.</p>
+              <div class="callout"><strong>Wenn kein Supervisor verfügbar ist</strong>Die Transaktions-ID über <a class="xref" data-xref="B9">B9</a> (Transaktionshistorie) notieren und die Erstattung ausführen, sobald ein Supervisor erreichbar ist. Dem Kunden keine sofortige Erstattung zusagen, wenn niemand Autorisiertes in der Nähe ist.</div>`
+            }
+          },
+          {
+            id: "F2", tag: "refund", roles: ["supervisor","admin"],
+            title: { en: "Cancelling a Transaction (Supervisor-Handled)", de: "Transaktion stornieren (direkt durch Supervisor)" },
+            body: {
+              en: `<p>When a roaming supervisor handles the refund themselves — e.g., customer approaches the supervisor directly, the vendor is too busy to break away, or the supervisor wants to resolve on the spot.</p>
+              <p>Same flow as <a class="xref" data-xref="F1">F1</a>, run entirely by the supervisor on whichever terminal is closest:</p>
+              <ol>
+                <li>Open Cancel mode (menu or press-and-hold light blue banner).</li>
+                <li>Scan own chip to authorise — banner turns <strong>purple</strong>.</li>
+                <li>Select the items being refunded.</li>
+                <li>Customer scans their chip.</li>
+              </ol>
+              <p>No vendor involvement needed. The refund log still records the terminal and session it was processed on.</p>`,
+              de: `<p>Wenn ein umhergehender Supervisor die Erstattung selbst abwickelt — z. B. wenn der Kunde direkt zum Supervisor kommt, der Verkäufer zu beschäftigt ist oder der Supervisor sofort lösen möchte.</p>
+              <p>Gleicher Ablauf wie <a class="xref" data-xref="F1">F1</a>, komplett vom Supervisor am nächsten verfügbaren Terminal durchgeführt:</p>
+              <ol>
+                <li>Storno-Modus öffnen (Menü oder hellblaues Banner gedrückt halten).</li>
+                <li>Eigenen Chip zur Autorisierung scannen — Banner wird <strong>lila</strong>.</li>
+                <li>Die zu erstattenden Artikel auswählen.</li>
+                <li>Kunde scannt seinen Chip.</li>
+              </ol>
+              <p>Kein Verkäufer nötig. Das Storno-Protokoll erfasst trotzdem Terminal und Sitzung, auf der die Erstattung durchgeführt wurde.</p>`
+            }
+          },
+          {
+            id: "F3", tag: "refund", roles: ["vendor","supervisor","admin"],
+            title: { en: "Who Can Authorise a Cancellation", de: "Wer darf eine Stornierung autorisieren" },
+            body: {
+              en: `<p>Standard Sales chips <strong>cannot</strong> cancel — this is deliberate, to prevent accidental or unauthorised refunds. A <strong>Manager, Sales Manager, or Admin</strong> chip is required to enter Cancel mode.</p>
+              <p>Manager rights are scoped per merchant — a manager chip for Booth 1 cannot authorise refunds on a Booth 2 terminal. This prevents cross-vendor interference.</p>
+              <p>If no supervisor is on hand, note the transaction ID via <a class="xref" data-xref="B9">B9</a> and handle the refund when one is available. Do not hand out free items as a substitute without logging the original transaction.</p>`,
+              de: `<p>Standard-Verkaufschips <strong>können nicht</strong> stornieren — das ist bewusst so, um versehentliche oder unautorisierte Rückerstattungen zu verhindern. Ein <strong>Manager-, Sales-Manager- oder Admin</strong>-Chip ist nötig, um in den Storno-Modus zu gelangen.</p>
+              <p>Manager-Rechte sind pro Händler vergeben — ein Manager-Chip für Stand 1 kann keine Stornos an einem Terminal von Stand 2 autorisieren. Das verhindert stand-übergreifende Eingriffe.</p>
+              <p>Ist kein Supervisor vor Ort, die Transaktions-ID über <a class="xref" data-xref="B9">B9</a> notieren und die Erstattung bei Verfügbarkeit durchführen. Keine kostenlosen Artikel als Ersatz herausgeben, ohne die ursprüngliche Transaktion zu protokollieren.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION G ═══
+      {
+        id: "G",
+        title: { en: "Troubleshooting", de: "Fehlerbehebung" },
+        intro: {
+          en: "When something doesn't work as expected — fast diagnostics before escalating.",
+          de: "Wenn etwas nicht wie erwartet funktioniert — schnelle Diagnose vor dem Eskalieren."
+        },
+        scenarios: [
+          {
+            id: "G1", tag: "trouble", roles: ["vendor","topup","supervisor"],
+            title: { en: "Chip Won't Scan", de: "Chip wird nicht gelesen" },
+            body: {
+              en: `<ol>
+                <li>Ask the customer to hold the chip flat against the lower half of the back of the device and keep it steady for a full 2–3 seconds — most failed scans are from pulling away too early.</li>
+                <li>If it still won't read, check the sync dot (<a class="xref" data-xref="A2">A2</a>) on the authentication screen.</li>
+                <li>If your terminal is fine, the chip may be faulty — get a supervisor to run <a class="xref" data-xref="H1">Check Chip (H1)</a>.</li>
+              </ol>`,
+              de: `<ol>
+                <li>Kunden bitten, den Chip flach an die untere Hälfte der Rückseite zu halten und volle 2–3 Sekunden ruhig zu halten — die meisten Fehlversuche entstehen durch zu frühes Wegziehen.</li>
+                <li>Lässt er sich weiter nicht lesen, den Sync-Punkt prüfen (<a class="xref" data-xref="A2">A2</a>) am Anmeldebildschirm.</li>
+                <li>Ist das Terminal in Ordnung, könnte der Chip defekt sein — ein Supervisor soll <a class="xref" data-xref="H1">Chip kontrollieren (H1)</a> ausführen.</li>
+              </ol>`
+            }
+          },
+          {
+            id: "G2", tag: "trouble", roles: ["all"],
+            title: { en: "Sync Indicator is Orange or Red", de: "Sync-Anzeige ist orange oder rot" },
+            body: {
+              en: `<p>Press and hold the coloured dot next to your POS name on the authentication screen until <span class="ui">Full Sync</span> appears. It refreshes and returns to green. Do this at the start of the shift and any time the dot changes colour.</p>`,
+              de: `<p>Den farbigen Punkt neben dem Standortnamen auf dem Anmeldebildschirm gedrückt halten, bis <span class="ui">Full Sync</span> erscheint. Die Verbindung wird erneuert und der Punkt wird grün. Zu Schichtbeginn und immer, wenn sich die Farbe ändert, ausführen.</p>`
+            }
+          },
+          {
+            id: "G3", tag: "trouble", roles: ["all"],
+            title: { en: "Battery Running Low", de: "Akku wird schwach" },
+            body: {
+              en: `<p>The device is rated for around 10 hours, but heavy use and cold weather drain it faster. Swap or charge via <span class="ui">USB-C</span> at the bottom. Close the rubber cover after charging so dust and liquid don't get in during service.</p>`,
+              de: `<p>Das Gerät ist auf rund 10 Stunden ausgelegt, aber intensive Nutzung und Kälte entladen schneller. Austauschen oder per <span class="ui">USB-C</span> an der Unterseite laden. Nach dem Laden die Gummiabdeckung schließen, damit im Betrieb kein Staub oder keine Flüssigkeit eindringt.</p>`
+            }
+          },
+          {
+            id: "G4", tag: "trouble", roles: ["all"],
+            title: { en: "App Frozen or Won't Respond", de: "App ist eingefroren oder reagiert nicht" },
+            body: {
+              en: `<p>If the screen stops responding to taps — no tap feedback, items won't add to cart, buttons don't register — the app is hung.</p>
+              <ol>
+                <li>Hold the <strong>power button</strong> on the right edge for about 10 seconds until the device powers off.</li>
+                <li>Wait 2–3 seconds, then press the power button briefly to turn it back on.</li>
+                <li>After restart, check the <strong>sync indicator</strong> (<a class="xref" data-xref="A2">A2</a>) — it may be orange/red while it reconnects.</li>
+                <li>Scan your staff chip to log back in.</li>
+              </ol>
+              <div class="callout"><strong>No data is lost</strong>Sessions and transactions are tracked server-side. You pick up exactly where you left off — same session, same sales count.</div>`,
+              de: `<p>Wenn der Bildschirm auf Berührungen nicht mehr reagiert — keine Tipp-Rückmeldung, Artikel landen nicht im Warenkorb, Tasten reagieren nicht — ist die App eingefroren.</p>
+              <ol>
+                <li>Den <strong>Ein-/Aus-Knopf</strong> rechts ca. 10 Sekunden gedrückt halten, bis das Gerät sich ausschaltet.</li>
+                <li>2–3 Sekunden warten, dann den Ein-/Aus-Knopf kurz drücken, um das Gerät wieder einzuschalten.</li>
+                <li>Nach dem Neustart den <strong>Sync-Punkt</strong> prüfen (<a class="xref" data-xref="A2">A2</a>) — er kann während der Wiederverbindung orange/rot sein.</li>
+                <li>Personalchip scannen, um sich wieder anzumelden.</li>
+              </ol>
+              <div class="callout"><strong>Keine Daten gehen verloren</strong>Sitzungen und Transaktionen werden serverseitig getrackt. Sie setzen exakt dort fort, wo Sie aufgehört haben — gleiche Sitzung, gleicher Verkaufsstand.</div>`
+            }
+          },
+          {
+            id: "G5", tag: "trouble", roles: ["all"],
+            title: { en: "Staff Chip Rejected at Login", de: "Personalchip wird beim Anmelden abgelehnt" },
+            body: {
+              en: `<p>If your staff chip is scanned but the login is refused, there are a few possible reasons:</p>
+              <ul>
+                <li><strong>Wrong location:</strong> your chip has rights for a different booth. Check with your supervisor whether this terminal needs to be reassigned (<a class="xref" data-xref="A7">A7</a>) or whether you're at the wrong terminal.</li>
+                <li><strong>Chip deactivated:</strong> rights may have been revoked in the backoffice (end of shift block, role change). Supervisor needs to reactivate it.</li>
+                <li><strong>Chip damaged:</strong> try again, holding flat for the full 2–3 seconds. If it still won't read, the chip itself may be faulty — supervisor runs <a class="xref" data-xref="H1">Check Chip (H1)</a> to verify.</li>
+                <li><strong>Terminal out of sync:</strong> the terminal may not yet know about a recently-issued chip. Check the sync indicator (<a class="xref" data-xref="A2">A2</a>) and force a Full Sync.</li>
+              </ul>
+              <p>If none of these resolve it, escalate — an admin can inspect the chip's raw rights via Assistance tools.</p>`,
+              de: `<p>Wenn Ihr Personalchip gescannt wird, die Anmeldung aber verweigert wird, gibt es mehrere mögliche Ursachen:</p>
+              <ul>
+                <li><strong>Falscher Standort:</strong> Ihr Chip hat Rechte für einen anderen Stand. Beim Supervisor klären, ob das Terminal neu zugewiesen werden muss (<a class="xref" data-xref="A7">A7</a>) oder Sie am falschen Terminal sind.</li>
+                <li><strong>Chip deaktiviert:</strong> Rechte könnten im Backoffice entzogen worden sein (Schichtende-Sperre, Rollenwechsel). Der Supervisor muss ihn reaktivieren.</li>
+                <li><strong>Chip defekt:</strong> Erneut versuchen, flach und ruhig für volle 2–3 Sekunden. Lässt er sich weiter nicht lesen, könnte der Chip defekt sein — Supervisor führt <a class="xref" data-xref="H1">Chip kontrollieren (H1)</a> aus.</li>
+                <li><strong>Terminal nicht synchron:</strong> Das Terminal kennt möglicherweise einen neu ausgestellten Chip noch nicht. Sync-Anzeige prüfen (<a class="xref" data-xref="A2">A2</a>) und Full Sync erzwingen.</li>
+              </ul>
+              <p>Löst nichts davon das Problem, eskalieren — ein Admin kann die rohen Chip-Rechte über die Hilfestellungs-Werkzeuge prüfen.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION H ═══
+      {
+        id: "H",
+        title: { en: "Supervisor & Admin Tools", de: "Supervisor- & Admin-Werkzeuge" },
+        intro: {
+          en: "Everything found under Activities → Personal / Staff → Assistance / Hilfestellung. Elevated rights required.",
+          de: "Alles zu finden unter Aktivitäten → Personal → Hilfestellung. Erhöhte Rechte erforderlich."
+        },
+        scenarios: [
+          {
+            id: "H1", tag: "admin", roles: ["supervisor","admin"],
+            title: { en: "Check Chip (Technical Diagnostics)", de: "Chip kontrollieren (technische Diagnose)" },
+            body: {
+              en: `<p>Scans a chip and shows its raw data: UID, Wallet ID, offline/online counters, access rights. Use this when a chip is behaving oddly — it tells you whether the issue is the chip or something else.</p>`,
+              de: `<p>Scannt einen Chip und zeigt dessen Rohdaten: UID, Wallet-ID, Offline-/Online-Zähler, Zugriffsrechte. Zu verwenden, wenn sich ein Chip seltsam verhält — Sie sehen, ob das Problem am Chip liegt oder woanders.</p>`
+            }
+          },
+          {
+            id: "H2", tag: "admin", roles: ["supervisor","admin"],
+            title: { en: "Identity Check", de: "Identitätsprüfung" },
+            body: {
+              en: `<p>Scans a chip and shows the registered name. Quick verification if there's a dispute about chip ownership.</p>`,
+              de: `<p>Scannt einen Chip und zeigt den registrierten Namen. Schnelle Verifizierung bei Streit um die Chip-Zugehörigkeit.</p>`
+            }
+          },
+          {
+            id: "H3", tag: "admin", roles: ["supervisor","admin"],
+            title: { en: "Transfer Chip (Old → New)", de: "Chip übertragen (alt → neu)" },
+            body: {
+              en: `<p>Moves balance and data from an old chip to a new one.</p>
+              <ol>
+                <li>Scan the <strong>source tag</strong> (old chip) first.</li>
+                <li>Then scan the <strong>target tag</strong> (new chip).</li>
+              </ol>
+              <div class="callout"><strong>Note</strong>If the old chip is completely unreadable, this won't work — escalate to admin. Account-level recovery may be possible via <a class="xref" data-xref="H4">H4</a> if the chip was previously paired.</div>`,
+              de: `<p>Verschiebt Guthaben und Daten von einem alten auf einen neuen Chip.</p>
+              <ol>
+                <li>Zuerst den <strong>Source-Tag</strong> (alten Chip) scannen.</li>
+                <li>Dann den <strong>Target-Tag</strong> (neuen Chip) scannen.</li>
+              </ol>
+              <div class="callout"><strong>Hinweis</strong>Ist der alte Chip komplett unlesbar, funktioniert dies nicht — an den Admin eskalieren. Eine Wiederherstellung auf Kontoebene ist möglicherweise über <a class="xref" data-xref="H4">H4</a> möglich, wenn der Chip zuvor gekoppelt wurde.</div>`
+            }
+          },
+          {
+            id: "H4", tag: "admin", roles: ["supervisor","admin"],
+            title: { en: "Account Pairing (Chip to Online Account)", de: "Konto-Kopplung (Chip mit Online-Konto)" },
+            body: {
+              en: `<p>Scan the chip, then enter the customer's email in the field that appears. This links the physical chip to their digital account — they can then track transactions online and recover the balance if the chip is lost or destroyed later.</p>`,
+              de: `<p>Chip scannen, dann die E-Mail-Adresse des Kunden in das erscheinende Feld eingeben. Das verknüpft den physischen Chip mit dem digitalen Konto — der Kunde kann Transaktionen online nachverfolgen und das Guthaben wiederherstellen, sollte der Chip später verloren gehen oder zerstört werden.</p>`
+            }
+          },
+          {
+            id: "H5", tag: "admin", roles: ["all"],
+            title: { en: "Staff Chip Types & Rights Hierarchy", de: "Personalchip-Typen & Rechte-Hierarchie" },
+            body: {
+              en: `<p>Not all staff can do everything. The hierarchy:</p>
+              <ul>
+                <li><strong>Sales</strong> — make sales, check balances, view history.</li>
+                <li><strong>Top-Up (Bank)</strong> — add funds via cash or card.</li>
+                <li><strong>Manager / Sales Manager</strong> — all of the above plus authorise cancellations/refunds.</li>
+                <li><strong>Admin</strong> — full access, including configuration and Assistance tools.</li>
+              </ul>
+              <p>When something requires elevated rights, the terminal prompts for a chip scan. A Sales chip will be rejected; a Manager or Admin chip clears it.</p>`,
+              de: `<p>Nicht jeder Mitarbeiter darf alles. Die Hierarchie:</p>
+              <ul>
+                <li><strong>Verkauf</strong> — verkaufen, Guthaben prüfen, Verlauf ansehen.</li>
+                <li><strong>Aufladen (Bank)</strong> — Guthaben per Bargeld oder Karte hinzufügen.</li>
+                <li><strong>Manager / Sales Manager</strong> — alles Obige plus Stornierungen/Erstattungen autorisieren.</li>
+                <li><strong>Admin</strong> — voller Zugriff, inkl. Konfiguration und Hilfestellungs-Werkzeuge.</li>
+              </ul>
+              <p>Wenn erhöhte Rechte nötig sind, fordert das Terminal einen Chip-Scan an. Ein Verkaufschip wird abgewiesen; ein Manager- oder Admin-Chip genehmigt die Aktion.</p>`
+            }
+          }
+        ]
+      }
+    ]
+  },
+
+  discovery: {
+    title: { en: "Discovery", de: "Entdeckung" },
+    titleEm: { en: "", de: "" },
+    intro: {
+      en: "Answers to questions from internal departments about the Weez / WeezPay platform. Covers hardware specs, connectivity, payment flows, access control, wristband design, billing, and logistics. Use search to jump straight to a topic.",
+      de: "Antworten auf Fragen interner Abteilungen zur Weez- / WeezPay-Plattform. Umfasst Hardware-Spezifikationen, Konnektivität, Zahlungsabläufe, Zutrittskontrolle, Bändchendesign, Abrechnung und Logistik. Nutzen Sie die Suche, um direkt zu einem Thema zu springen."
+    },
+    sections: [
+      // ═══ SECTION A — Hardware & Accessories ═══
+      {
+        id: "A",
+        title: { en: "Hardware & Accessories", de: "Hardware & Zubehör" },
+        intro: {
+          en: "Physical devices, charging, accessories, weather handling.",
+          de: "Physische Geräte, Laden, Zubehör, Wetterverhalten."
+        },
+        scenarios: [
+          {
+            id: "DA1", tag: "device", roles: ["all"],
+            title: { en: "Charging Case Dimensions", de: "Abmessungen Ladekoffer" },
+            body: {
+              en: `<p>Standard charging case dimensions: <strong>55 × 45 × 20 cm</strong>. Each 24-device case ships as a single unit.</p>`,
+              de: `<p>Standardabmessungen Ladekoffer: <strong>55 × 45 × 20 cm</strong>. Jeder 24-Geräte-Koffer wird als eine Einheit geliefert.</p>`
+            }
+          },
+          {
+            id: "DA2", tag: "device", roles: ["all"],
+            title: { en: "Lanyards & Pouches", de: "Lanyards & Umhängetaschen" },
+            body: {
+              en: `<p>For Sunmi handhelds there are <strong>lanyards with adjustable loops</strong>. For PAX card terminals there are black carrying pouches.</p>
+              <p>Lanyards for Sunmi devices are <strong>always included automatically</strong> — one per POS unit — no separate order needed. For PAX pouches, the required quantity must be communicated in advance.</p>`,
+              de: `<p>Für die Sunmi-Handhelds gibt es <strong>Lanyards mit größenverstellbarer Schlaufe</strong>. Für die PAX-Kartenzahlgeräte gibt es schwarze Umhängetaschen.</p>
+              <p>Lanyards für Sunmi-Geräte sind <strong>immer automatisch enthalten</strong> — eins pro POS-Einheit — keine separate Bestellung nötig. Für PAX-Taschen muss die benötigte Stückzahl vorab mitgeteilt werden.</p>`
+            }
+          },
+          {
+            id: "DA3", tag: "device", roles: ["all"],
+            title: { en: "Charging via Powerbanks", de: "Laden über Powerbanks" },
+            body: {
+              en: `<p>Allowed. The power output just must not be too high, which is generally not a problem with consumer powerbanks.</p>`,
+              de: `<p>Erlaubt. Der Poweroutput darf nur nicht zu hoch sein, was bei gängigen Powerbanks in der Regel kein Problem ist.</p>`
+            }
+          },
+          {
+            id: "DA4", tag: "device", roles: ["admin"],
+            title: { en: "Cost of Missing Cables or Cases", de: "Kosten für fehlende Kabel oder Koffer" },
+            body: {
+              en: `<ul>
+                <li><strong>Charging cable / plug:</strong> €15.00 per unit</li>
+                <li><strong>Charging case:</strong> €600.00 per unit</li>
+              </ul>`,
+              de: `<ul>
+                <li><strong>Ladekabel / Stecker:</strong> 15,00 € pro Stück</li>
+                <li><strong>Ladekoffer:</strong> 600,00 € pro Stück</li>
+              </ul>`
+            }
+          },
+          {
+            id: "DA5", tag: "device", roles: ["admin"],
+            title: { en: "Ordering Additional Charging Cases", de: "Zusätzliche Ladekoffer bestellen" },
+            body: {
+              en: `<p>Cases do not need to be ordered separately. Devices ship in them by default. Individual food vendors receive single chargers, which means empty spare cases naturally accumulate and can be used as needed.</p>`,
+              de: `<p>Koffer müssen nicht gesondert bestellt werden. Die Geräte werden standardmäßig darin ausgeliefert. Einzelne Food-Händler bekommen Single-Charger, wodurch automatisch leere Spare-Koffer „entstehen", die hergenommen werden können.</p>`
+            }
+          },
+          {
+            id: "DA6", tag: "device", roles: ["all"],
+            title: { en: "Weather Protection & Heat Tolerance", de: "Wetterschutz & Hitzebeständigkeit" },
+            body: {
+              en: `<p>No dedicated housings or weather shields are part of the current portfolio. The devices themselves are water-resistant.</p>
+              <p>At sustained very high temperatures (<strong>38 °C+ with direct sunlight</strong>) the touchscreen can, in rare cases, overheat. A restart generally restores full functionality.</p>`,
+              de: `<p>Dedizierte Gehäuse oder Wetterschutz-Hüllen gibt es im aktuellen Portfolio nicht. Die Geräte selbst sind wasserfest.</p>
+              <p>Bei dauerhaft sehr hohen Temperaturen (<strong>38 °C+ mit direkter Sonneneinstrahlung</strong>) kann es in seltenen Fällen zur Überhitzung des Touchscreens kommen. Ein Neustart stellt die Arbeitsfähigkeit in der Regel vollständig wieder her.</p>`
+            }
+          },
+          {
+            id: "DA7", tag: "device", roles: ["all"],
+            title: { en: "Sunmi Battery Life & Charge Time", de: "Sunmi Akkulaufzeit & Ladezeit" },
+            body: {
+              en: `<p><strong>Battery life:</strong> 10–12 hours. <strong>Full charge (0 → 100):</strong> approximately 4–5 hours.</p>`,
+              de: `<p><strong>Akkulaufzeit:</strong> 10–12 Stunden. <strong>Vollladung (0 → 100):</strong> ca. 4–5 Stunden.</p>`
+            }
+          },
+          {
+            id: "DA8", tag: "device", roles: ["admin"],
+            title: { en: "External POS Branding (Stickers, Lanyards)", de: "Externes POS-Branding (Sticker, Lanyards)" },
+            body: {
+              en: `<p>POS terminals can be branded on the back with <strong>vinyl stickers</strong> that can be removed without residue.</p>
+              <p>Custom-designed lanyards can also be produced via the supplier — lead time is a few weeks. Required quantity must be stated upfront for a quote.</p>`,
+              de: `<p>POS-Terminals können auf der Rückseite mit <strong>Vinylstickern</strong> gebrandet werden, die sich rückstandsfrei entfernen lassen.</p>
+              <p>Eigene Lanyards können über den Hersteller produziert werden — die Vorlaufzeit beträgt einige Wochen. Für ein Angebot muss die gewünschte Stückzahl vorab genannt werden.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION B — Connectivity & Network ═══
+      {
+        id: "B",
+        title: { en: "Connectivity & Network", de: "Konnektivität & Netzwerk" },
+        intro: {
+          en: "How devices reach the internet, SIM/WiFi behaviour, offline handling.",
+          de: "Wie Geräte ins Internet gehen, SIM/WLAN-Verhalten, Offline-Betrieb."
+        },
+        scenarios: [
+          {
+            id: "DB1", tag: "device", roles: ["all"],
+            title: { en: "Dual Connectivity — WiFi vs SIM Priority", de: "Duale Konnektivität — WLAN vs. SIM" },
+            body: {
+              en: `<p>Devices <strong>always prefer WiFi</strong> and only fall back to the SIM card when the WiFi signal returns <em>"no internet"</em>. We have not seen the failure mode where SIM data overrides WiFi and causes connection instability.</p>`,
+              de: `<p>Die Geräte <strong>bevorzugen immer WLAN</strong> und wechseln erst zur SIM-Karte, wenn das WLAN-Signal <em>„no internet"</em> zurückgibt. Die Fehlerbild-Situation, bei der SIM-Daten das WLAN überschreiben und Verbindungsinstabilität verursachen, ist bei uns noch nicht aufgetreten.</p>`
+            }
+          },
+          {
+            id: "DB2", tag: "device", roles: ["all"],
+            title: { en: "Fixed POS — SIM & Offline Capability", de: "Fixed POS — SIM & Offline-Fähigkeit" },
+            body: {
+              en: `<p>Fixed POS and Telpos terminals also have SIM cards integrated. They can — like the handhelds — process <strong>offline transactions via chip</strong> when needed.</p>`,
+              de: `<p>Fixed POS und Telpos haben ebenfalls SIM-Karten integriert. Sie können — wie die Handhelds — bei Bedarf <strong>Offline-Transaktionen über den Chip</strong> durchführen.</p>`
+            }
+          },
+          {
+            id: "DB3", tag: "device", roles: ["admin"],
+            title: { en: "Automatic WiFi Login", de: "Automatische WLAN-Anmeldung" },
+            body: {
+              en: `<p>WiFi networks and passwords are stored in the system centrally. Devices automatically connect when an access point is in range — no manual login on each terminal.</p>`,
+              de: `<p>WLANs und Passwörter werden zentral im System hinterlegt. Geräte wählen sich automatisch ein, sobald ein Access Point in der Nähe ist — keine manuelle Anmeldung pro Terminal.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION C — Payments & Sales ═══
+      {
+        id: "C",
+        title: { en: "Payments & Sales", de: "Zahlungen & Verkauf" },
+        intro: {
+          en: "Payment flows, split payments, open-loop options, device-specific payment capabilities.",
+          de: "Zahlungsabläufe, geteilte Zahlungen, Open-Loop-Optionen, gerätespezifische Zahlungsfunktionen."
+        },
+        scenarios: [
+          {
+            id: "DC1", tag: "sale", roles: ["all"],
+            title: { en: "Insufficient Closed-Loop Balance — Fallback", de: "Unzureichendes Closed-Loop-Guthaben — Fallback" },
+            body: {
+              en: `<p>The guest does not need to cancel and restart. A <strong>split payment</strong> can be performed: the missing amount is covered either via card payment or via another guest's chip balance (e.g., a friend's chip).</p>`,
+              de: `<p>Der Gast muss den Kauf nicht neu beginnen. Ein <strong>„Split Payment"</strong> kann durchgeführt werden: Der fehlende Betrag wird entweder per Kartenzahlung oder über das Chipguthaben eines anderen Gastes (z. B. eines Freundes) beglichen.</p>`
+            }
+          },
+          {
+            id: "DC2", tag: "topup", roles: ["admin"],
+            title: { en: "PAX Device Cost Structure", de: "Kostenstruktur PAX-Geräte" },
+            body: {
+              en: `<p>PAX billing is <strong>not per device and not per transaction</strong>. Costs are:</p>
+              <ul>
+                <li><strong>Fixed rental fee</strong> per PAX device (flat).</li>
+                <li><strong>Percentage transaction fee</strong> on total revenue processed through the PSP (rate fixed in the offer).</li>
+              </ul>
+              <p>Total = device rental + % of PSP revenue. No per-transaction charge per PAX.</p>`,
+              de: `<p>Die PAX-Abrechnung erfolgt <strong>nicht pro Gerät und nicht pro Transaktion</strong>. Kosten setzen sich zusammen aus:</p>
+              <ul>
+                <li><strong>Fixe Mietgebühr</strong> pro PAX-Gerät (pauschal).</li>
+                <li><strong>Prozentuale Transaktionsgebühr</strong> auf den Gesamtumsatz, der über die PSP läuft (Satz im Angebot fixiert).</li>
+              </ul>
+              <p>Gesamt = Gerätemiete + % des PSP-Umsatzes. Keine Gebühr pro Transaktion pro PAX.</p>`
+            }
+          },
+          {
+            id: "DC3", tag: "sale", roles: ["all"],
+            title: { en: "Insufficient Balance — No Second Chip Available", de: "Zu wenig Guthaben — kein zweiter Chip verfügbar" },
+            body: {
+              en: `<p>If the guest is alone and no second chip is available to cover the shortfall, the vendor simply <strong>skips the split-payment option</strong>. The device displays the missing amount. If the payment is not completed, the purchase is <strong>automatically cancelled</strong>.</p>`,
+              de: `<p>Ist der Gast allein und kein zweiter Chip verfügbar, lässt der Verkäufer die <strong>Split-Payment-Funktion einfach aus</strong>. Das Gerät zeigt den fehlenden Betrag an. Wird die Zahlung nicht abgeschlossen, wird der Kauf <strong>automatisch abgebrochen</strong>.</p>`
+            }
+          },
+          {
+            id: "DC4", tag: "sale", roles: ["admin"],
+            title: { en: "Open-Loop Payment (Outside the Festival Grounds)", de: "Open-Loop-Zahlung (außerhalb des Festivalgeländes)" },
+            body: {
+              en: `<p>For POS points that need to accept all standard payment methods — cash, cashless — (day box office, crew check-in, parking), Weez offers dedicated open-loop devices.</p>
+              <p>Additionally, on the standard Sunmi devices, <strong>VivaWallet SoftPOS</strong> can be activated quickly via our partner, enabling contactless card payments on those handhelds.</p>
+              <p>For high-value single payments, classic EC terminals with contactless + chip-and-PIN card readers are recommended. These also accept chip payments and <strong>split payments</strong> across chip + card are possible.</p>`,
+              de: `<p>Für POS-Punkte, die alle regulären Zahlungsmittel akzeptieren müssen — Bar und Cashless — (Tageskasse, Crew-Check-in, Parken), bietet Weez dedizierte Open-Loop-Geräte.</p>
+              <p>Zusätzlich kann auf den Standard-Sunmi-Geräten über unseren Partner <strong>VivaWallet SoftPOS</strong> schnell aktiviert werden, sodass diese Handhelds Contactless-Kartenzahlungen akzeptieren können.</p>
+              <p>Bei hohem Einzel-Transaktionsvolumen empfehlen sich klassische EC-Geräte mit Contactless- und Einschubkartenleser. Diese akzeptieren auch Chip-Zahlungen, und <strong>Split Payments</strong> über Chip + Karte sind möglich.</p>`
+            }
+          },
+          {
+            id: "DC5", tag: "sale", roles: ["all"],
+            title: { en: "PAX 77 Scope — Payments Only", de: "PAX 77 Funktionsumfang — nur Zahlungen" },
+            body: {
+              en: `<p>The PAX device is <strong>for payments only</strong>. It does not scan tickets or access barcodes. If ticket scanning is needed at the same location (e.g., parking check-in), a separate scanner (such as an LS2) is required alongside.</p>`,
+              de: `<p>Das PAX-Gerät ist <strong>ausschließlich für Zahlungen</strong> konzipiert. Tickets oder Zutritts-Barcodes werden nicht gescannt. Wird am selben Standort auch Ticket-Scanning benötigt (z. B. Parkplatz-Einlass), ist zusätzlich ein separater Scanner (z. B. LS2) erforderlich.</p>`
+            }
+          },
+          {
+            id: "DC6", tag: "sale", roles: ["admin"],
+            title: { en: "L2s vs L2s Pro + VivaWallet", de: "L2s vs. L2s Pro + VivaWallet" },
+            body: {
+              en: `<p><strong>VivaWallet</strong> is a payment provider that lets card payments be processed through the Sunmi device itself — but only via the <strong>L2s Pro</strong>, not the standard L2s.</p>
+              <p>The L2s Pro is the successor: different firmware, minor spec differences in processor and RAM, and a longer battery life. For scenarios with lower-value payments (e.g., parking), L2s Pro devices can be used as the primary with PAX kept on hand as backup only when a customer needs to insert a physical card.</p>`,
+              de: `<p><strong>VivaWallet</strong> ist ein Zahlungsanbieter, der Kartenzahlungen direkt über das Sunmi-Gerät ermöglicht — allerdings nur über die <strong>L2s Pro</strong>, nicht über die Standard-L2s.</p>
+              <p>Die L2s Pro ist der Nachfolger: andere Firmware, leicht abweichende Spezifikationen bei Prozessor und RAM, bessere Akkulaufzeit. Für Szenarien mit geringem Zahlungsvolumen (z. B. Parken) können L2s Pro als Hauptgerät eingesetzt werden, mit PAX nur als Backup für Fälle, in denen eine physische Karte eingeschoben werden muss.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION D — Cancellations & Returns ═══
+      {
+        id: "D",
+        title: { en: "Cancellations & Returns", de: "Stornierungen & Rückgaben" },
+        intro: {
+          en: "How refunds and returns work across the system — reporting, scoping, rights.",
+          de: "Wie Erstattungen und Rückgaben im System funktionieren — Reporting, Zuordnung, Rechte."
+        },
+        scenarios: [
+          {
+            id: "DD1", tag: "refund", roles: ["admin"],
+            title: { en: "Cancellations — Reasons, Reporting, Scope", de: "Stornierungen — Gründe, Reporting, Geltungsbereich" },
+            body: {
+              en: `<ul>
+                <li><strong>Cancellation reasons:</strong> cannot be entered. The system does not support free-text reasons (e.g., "burnt", "too little foam").</li>
+                <li><strong>Reporting:</strong> the <strong>Sales Full List</strong> shows every cancelled item — when, what, by whom — filterable per stand or event-wide.</li>
+                <li><strong>Manager cards:</strong> always scoped to a single merchant, never event-global. One manager card per merchant/booth can be issued.</li>
+                <li><strong>Cancellation scope:</strong> cancellations are <strong>not</strong> limited to the originating point of sale. However, the spending counter is capped at +/− 0, so no guest can end up with more credit than they actually spent.</li>
+              </ul>`,
+              de: `<ul>
+                <li><strong>Stornogründe:</strong> können nicht angegeben werden. Freitext-Gründe (z. B. „verbrannt", „zu wenig Schaum") unterstützt das System nicht.</li>
+                <li><strong>Reporting:</strong> Die <strong>Sales Full List</strong> zeigt jedes stornierte Item — wann, was, durch wen — filterbar pro Stand oder eventweit.</li>
+                <li><strong>Manager-Karten:</strong> immer einem einzelnen Händler zugewiesen, nie eventweit. Pro Händler/Stand kann eine Manager-Karte angelegt werden.</li>
+                <li><strong>Storno-Geltungsbereich:</strong> Stornos sind <strong>nicht</strong> auf den ursprünglichen Verkaufsstandort begrenzt. Der Ausgabensummenzähler ist aber auf +/− 0 gedeckelt — kein Gast kann durch Storno mehr Guthaben erhalten, als er tatsächlich ausgegeben hat.</li>
+              </ul>`
+            }
+          },
+          {
+            id: "DD2", tag: "refund", roles: ["all"],
+            title: { en: "Merch Returns & Cross-Day Transaction Lookup", de: "Merch-Rückgaben & tagesübergreifender Transaktionsverlauf" },
+            body: {
+              en: `<p>Within a session, every transaction is viewable on the terminal. Via the <strong>Check History</strong> option, <strong>all transactions tied to a chip</strong> can be shown — covering all days of the event, not just the current session.</p>`,
+              de: `<p>Innerhalb einer Sitzung ist jede Transaktion auf dem Terminal einsehbar. Über die Option <strong>Check History</strong> können <strong>alle Transaktionen eines Chips</strong> angezeigt werden — über alle Eventtage, nicht nur die aktuelle Sitzung.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION E — Vouchers ═══
+      {
+        id: "E",
+        title: { en: "Vouchers & Coupons", de: "Vouchers & Gutscheine" },
+        intro: {
+          en: "Voucher structures, sponsor-specific rules, individual pricing.",
+          de: "Voucher-Strukturen, sponsorspezifische Regeln, individuelle Preisgestaltung."
+        },
+        scenarios: [
+          {
+            id: "DE1", tag: "topup", roles: ["admin"],
+            title: { en: "Sponsor-Specific Voucher Categories", de: "Sponsorspezifische Gutscheinkategorien" },
+            body: {
+              en: `<p>Individual product-level pricing based on currency is very flexible. It is <strong>not a problem</strong> to configure a product so that at Bar XY, it can be purchased using a voucher of currency YZ — while not being eligible elsewhere.</p>
+              <p>The earlier and more precisely the full set of different vouchers and currencies is defined, the better — because physical chip storage space needs to be calculated against the total voucher variety.</p>`,
+              de: `<p>Individuelle Preisgestaltung auf Produktebene basierend auf Währungen ist sehr flexibel möglich. Es ist <strong>kein Problem</strong>, ein Produkt so zu konfigurieren, dass es an Bar XY mit einem Gutschein der Währung YZ gekauft werden kann — andernorts jedoch nicht einlösbar ist.</p>
+              <p>Je eher und genauer das vollständige Set unterschiedlicher Voucher und Währungen definiert wird, desto besser — der physische Chip-Speicherplatz muss gegen die Gesamtvielfalt der Voucher kalkuliert werden.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION F — Reporting & Dashboard ═══
+      {
+        id: "F",
+        title: { en: "Reporting & Dashboard", de: "Reporting & Dashboard" },
+        intro: {
+          en: "Exports, filter parameters, data fields available in reports.",
+          de: "Exporte, Filterparameter, in Reports verfügbare Datenfelder."
+        },
+        scenarios: [
+          {
+            id: "DF1", tag: "session", roles: ["admin"],
+            title: { en: "Report Templates & Dashboard Filters", de: "Report-Vorlagen & Dashboard-Filter" },
+            body: {
+              en: `<p>Standard exports are available from the system. Example templates can be shared via internal channels on request.</p>
+              <p>In the dashboard, data can be filtered by: <strong>product, category, subcategory, payment method, currency, VAT, point of sale, merchant, device</strong> — and the filtered selection can be exported directly.</p>`,
+              de: `<p>Standardexporte sind aus dem System verfügbar. Beispielvorlagen können auf Anfrage über interne Kanäle bereitgestellt werden.</p>
+              <p>Im Dashboard lassen sich Daten filtern nach: <strong>Produkt, Kategorie, Unterkategorie, Zahlungsmethode, Währung, USt., Verkaufsstandort, Händler, Gerät</strong> — und die gefilterte Auswahl kann direkt exportiert werden.</p>`
+            }
+          },
+          {
+            id: "DF2", tag: "session", roles: ["admin"],
+            title: { en: "Debitor Numbers in Reports", de: "Debitorennummern in Reports" },
+            body: {
+              en: `<p>A debitor number can be <strong>integrated directly into the merchant name</strong> when the merchant is created — e.g., <code>F_Pizza GmbH_Debitorennummer</code>. This makes it visible in exports for automated booking against accounting systems.</p>`,
+              de: `<p>Eine Debitorennummer kann beim Anlegen des Händlers <strong>direkt in den Händlernamen integriert</strong> werden — z. B. <code>F_Pizza GmbH_Debitorennummer</code>. Dadurch erscheint sie in Exporten und ermöglicht das automatisierte Verbuchen in Buchhaltungssystemen.</p>`
+            }
+          },
+          {
+            id: "DF3", tag: "session", roles: ["admin"],
+            title: { en: "Capturing Customer Email Addresses", de: "Erfassung von Kunden-E-Mail-Adressen" },
+            body: {
+              en: `<p>As soon as a guest has <strong>created an account</strong> (which requires only an email address), every subsequent purchase by that guest also captures the email. The address can be included in the <strong>Sales Full List</strong> export.</p>`,
+              de: `<p>Sobald ein Gast ein <strong>Konto erstellt hat</strong> (wofür nur eine E-Mail-Adresse nötig ist), wird bei jedem weiteren Kauf auch die E-Mail-Adresse miterfasst. Die Adresse kann in der <strong>Sales Full List</strong> mit ausgegeben werden.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION G — Printers & Receipts ═══
+      {
+        id: "G",
+        title: { en: "Printers & Receipts", de: "Drucker & Belege" },
+        intro: {
+          en: "Receipt printing options, external printer compatibility, digital alternatives.",
+          de: "Beleg-Druckoptionen, Kompatibilität externer Drucker, digitale Alternativen."
+        },
+        scenarios: [
+          {
+            id: "DG1", tag: "customer", roles: ["admin"],
+            title: { en: "Thermal Printer Cost", de: "Thermodrucker — Kosten" },
+            body: {
+              en: `<p><strong>€180.00 per unit</strong>, including thermal paper rolls. Prints a sale receipt that can serve as proof of purchase — but it does <strong>not</strong> replace the fiscally compliant digital invoice.</p>`,
+              de: `<p><strong>180,00 € pro Stück</strong>, inkl. Thermopapierrollen. Druckt einen Verkaufsbeleg, der als Kaufnachweis dienen kann — ersetzt aber <strong>nicht</strong> die fiskalisch konforme digitale Rechnung.</p>`
+            }
+          },
+          {
+            id: "DG2", tag: "customer", roles: ["admin"],
+            title: { en: "Receipts at Day Box Office", de: "Belege an der Tageskasse" },
+            body: {
+              en: `<p>A digital solution is usually sufficient. The system can provide a <strong>QR code directly after purchase</strong> through which the guest can immediately call up the receipt — no additional printer hardware needed at checkpoints.</p>`,
+              de: `<p>Eine digitale Lösung reicht in der Regel aus. Das System stellt nach dem Kauf einen <strong>QR-Code direkt zur Verfügung</strong>, über den der Gast unmittelbar den Beleg aufrufen kann — ohne zusätzliche Drucker-Hardware an den Checkpoints.</p>`
+            }
+          },
+          {
+            id: "DG3", tag: "customer", roles: ["admin"],
+            title: { en: "External (Third-Party) Receipt Printers", de: "Externe Bon-Drucker (Drittanbieter)" },
+            body: {
+              en: `<p>External printers are supported — <strong>Epson devices are recommended</strong>. The connection is via <strong>IP address over network</strong>, not Bluetooth. If a single model is standardised across events, a test integration can be arranged on receipt of a sample device.</p>`,
+              de: `<p>Externe Drucker werden unterstützt — <strong>Epson-Geräte sind empfohlen</strong>. Die Verbindung erfolgt per <strong>IP-Adresse über das Netzwerk</strong>, nicht über Bluetooth. Wenn ein einheitliches Modell eventübergreifend eingesetzt wird, kann bei Erhalt eines Testgeräts eine Kompatibilitätsprüfung durchgeführt werden.</p>`
+            }
+          },
+          {
+            id: "DG4", tag: "customer", roles: ["all"],
+            title: { en: "Buzzer / Order Numbers on Printouts", de: "Buzzer- / Bestellnummern auf Ausdrucken" },
+            body: {
+              en: `<p>An additional field <strong>"BUZZER"</strong> can be used — the vendor enters a number when taking the order, and it prints on the receipt along with the order details. Useful for food pickup workflows. Note: the printout is not a replacement for the tax-compliant invoice, which remains available on-device and in the guest's account.</p>`,
+              de: `<p>Ein Zusatzfeld <strong>„BUZZER"</strong> kann verwendet werden — der Verkäufer gibt bei der Bestellaufnahme eine Nummer ein, die mit auf den Ausdruck kommt. Nützlich für Food-Abholabläufe. Hinweis: Der Ausdruck ersetzt nicht die finanzamtskonforme Rechnung, die über das Gerät und im Gästekonto verfügbar bleibt.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION H — Access Control ═══
+      {
+        id: "H",
+        title: { en: "Access Control & Entry", de: "Zutrittskontrolle & Einlass" },
+        intro: {
+          en: "Scanners, admin mode, time-bound access, age groups, chip activation.",
+          de: "Scanner, Admin-Modus, zeitgebundener Zutritt, Altersgruppen, Chip-Aktivierung."
+        },
+        scenarios: [
+          {
+            id: "DH1", tag: "admin", roles: ["admin"],
+            title: { en: "Ticket Type Tracking at Scans", de: "Tickettyp-Erfassung bei Scans" },
+            body: {
+              en: `<p>Every scan captures the ticket type precisely. This enables analysis of which type of ticket-holder is in which area at what time — provided consistent <strong>intra-site scanning</strong> is in place.</p>`,
+              de: `<p>Bei jedem Scan wird der Tickettyp genau erfasst. Dadurch kann ausgewertet werden, welche Art von Ticketinhaber sich zu welchem Zeitpunkt in welchem Bereich aufhält — sofern ein stringentes <strong>Intra-Site-Scanning</strong> erfolgt.</p>`
+            }
+          },
+          {
+            id: "DH2", tag: "admin", roles: ["admin"],
+            title: { en: "Access Scanner Admin Mode — Granting Rights", de: "Access-Scanner Admin-Modus — Rechte vergeben" },
+            body: {
+              en: `<p>When the <strong>admin mode</strong> is enabled on an access scanner, that scanner can <strong>modify the access rights of a chip</strong> — expand, reduce, reassign — directly. Useful when a visual check of a wristband/Tyvek confirms entitlement that should now unlock a chip.</p>`,
+              de: `<p>Wenn auf einem Access-Scanner der <strong>Admin-Modus</strong> freigeschaltet ist, kann dieser Scanner die <strong>Zugangsberechtigungen eines Chips direkt bearbeiten</strong> — erweitern, reduzieren, neu zuordnen. Nützlich, wenn eine Sichtkontrolle eines Bändchens/Tyvek eine Berechtigung bestätigt, die einen Chip freischalten soll.</p>`
+            }
+          },
+          {
+            id: "DH3", tag: "admin", roles: ["admin"],
+            title: { en: "Time-Bound Access by Ticket Type", de: "Zeitgebundener Zutritt nach Tickettyp" },
+            body: {
+              en: `<p>Access permissions can be bound to time periods, driven by the <strong>ticket type</strong> or by any information fields (form fields) received with the ticket.</p>`,
+              de: `<p>Zugangsberechtigungen können an Zeiträume gebunden werden, gesteuert über den <strong>Tickettyp</strong> oder beliebige Informationsfelder (Formfelder), die mit dem Ticket empfangen wurden.</p>`
+            }
+          },
+          {
+            id: "DH4", tag: "admin", roles: ["admin"],
+            title: { en: "Shift-Bound Access (Crew)", de: "Schichtgebundener Zutritt (Crew)" },
+            body: {
+              en: `<p>Time-bound checklists can be configured based on information delivered in form fields. To design a workflow, the available information and how it's transferred to the system must be clarified.</p>
+              <p><strong>Simple example:</strong> form fields <em>Day1, Day2, Day3</em> populated with 1 or 0 per account. A checklist can be defined so entry is only allowed on days where the respective field is 1.</p>`,
+              de: `<p>Zeitgebundene Checklisten lassen sich auf Basis von Informationen in Formfeldern konfigurieren. Für die Ausgestaltung muss geklärt werden, welche Informationen vorliegen und wie sie ins System übertragen werden.</p>
+              <p><strong>Einfaches Beispiel:</strong> Formfelder <em>Tag1, Tag2, Tag3</em> pro Account mit 1 oder 0 befüllt. Eine Checkliste kann so konfiguriert werden, dass Zutritt nur an Tagen erlaubt ist, an denen das jeweilige Feld 1 ist.</p>`
+            }
+          },
+          {
+            id: "DH5", tag: "admin", roles: ["admin"],
+            title: { en: "Age Groups — More Than Two", de: "Altersgruppen — mehr als zwei" },
+            body: {
+              en: `<p>More than two age groups can be set up. In Germany the typical split is <strong>U16, 16–17, Ü18</strong>.</p>`,
+              de: `<p>Mehr als zwei Altersgruppen können angelegt werden. In Deutschland üblich ist die Aufteilung <strong>U16, 16–17, Ü18</strong>.</p>`
+            }
+          },
+          {
+            id: "DH6", tag: "admin", roles: ["admin"],
+            title: { en: "Day-Pass Validity", de: "Gültigkeit Tagesbänder" },
+            body: {
+              en: `<p>The chips themselves continue to function beyond a day-pass's validity. Based on the day-ticket's scope, however, they are <strong>flagged as not authorised for entry</strong> at access scanners once the day is over.</p>`,
+              de: `<p>Die Chips selbst funktionieren auch nach Ablauf der Gültigkeit eines Tagesbandes weiter. Basierend auf dem Tagesticket werden sie an den Access-Scannern jedoch <strong>als nicht zutrittsberechtigt geflaggt</strong>, sobald der Tag vorbei ist.</p>`
+            }
+          },
+          {
+            id: "DH7", tag: "admin", roles: ["admin"],
+            title: { en: "Chip Activation at Wristband Swap", de: "Chip-Aktivierung beim Bändertausch" },
+            body: {
+              en: `<p>A chip <strong>activates automatically on its first offline action</strong> — e.g., an on-site top-up or assignment of user rights. Additionally, an option can be enabled so that <strong>"empty" chips</strong> can be used for Fast Top-Up and account creation directly. With both options active, even a chip that was never activated at wristband swap can be used without restriction across the system.</p>`,
+              de: `<p>Ein Chip <strong>aktiviert sich automatisch bei der ersten Offline-Aktion</strong> — z. B. bei einem Top-Up vor Ort oder der Zuordnung von Nutzerrechten. Zusätzlich lässt sich eine Option aktivieren, sodass <strong>„leere" Chips</strong> direkt für Fast Top-Up und Accounterstellung verwendet werden können. Sind beide Optionen aktiv, kann auch ein nicht beim Bändertausch aktivierter Chip uneingeschränkt im System genutzt werden.</p>`
+            }
+          },
+          {
+            id: "DH8", tag: "admin", roles: ["admin"],
+            title: { en: "Granting Access Rights via PAX Product Sale", de: "Zutrittsrechte über PAX-Produktverkauf vergeben" },
+            body: {
+              en: `<p>Access rights (e.g., "SleepOver") <strong>can</strong> be granted through the sale of a product via a PAX device — the same way Sunmi handhelds grant rights after a ticket scan.</p>
+              <p>The access right must be configured in WeezPay itself, which consumes some chip storage space. Once configured, any product sale that includes the right will grant it automatically.</p>`,
+              de: `<p>Zutrittsrechte (z. B. „SleepOver") <strong>können</strong> über den Verkauf eines Produkts via PAX-Gerät vergeben werden — analog zu den Sunmi-Handhelds nach einem Ticket-Scan.</p>
+              <p>Das Zutrittsrecht muss in WeezPay selbst konfiguriert werden, was etwas Chip-Speicherplatz benötigt. Einmal eingerichtet, wird bei jedem Produktverkauf mit verknüpftem Recht dieses automatisch vergeben.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION I — Ticketing ═══
+      {
+        id: "I",
+        title: { en: "Ticketing & Scanning", de: "Ticketing & Scannen" },
+        intro: {
+          en: "EAN codes, barcode tying, multi-person tickets, third-party scanner compatibility.",
+          de: "EAN-Codes, Barcode-Verknüpfung, Mehrpersonen-Tickets, Kompatibilität Drittanbieter-Scanner."
+        },
+        scenarios: [
+          {
+            id: "DI1", tag: "admin", roles: ["admin"],
+            title: { en: "EAN Code Support", de: "EAN-Code-Unterstützung" },
+            body: {
+              en: `<p>Confirmed — supported when working with <strong>Sunmi handhelds</strong>. Compatibility of Fixed POS depends on the specific trigger scanner model; testing against concrete hardware is recommended (see <a class="xref" data-xref="DI4">DI4</a>).</p>`,
+              de: `<p>Bestätigt — unterstützt bei Nutzung der <strong>Sunmi-Handhelds</strong>. Die Kompatibilität von Fixed POS hängt vom konkreten Trigger-Scanner-Modell ab; ein Test mit realer Hardware wird empfohlen (siehe <a class="xref" data-xref="DI4">DI4</a>).</p>`
+            }
+          },
+          {
+            id: "DI2", tag: "admin", roles: ["admin"],
+            title: { en: "Barcode-Linked Products & Ticket-Gated Sales", de: "Barcode-verknüpfte Produkte & ticketgebundene Verkäufe" },
+            body: {
+              en: `<ul>
+                <li><strong>Barcode-linked products</strong> — supported. Products can be created with a linked barcode; scanning the barcode adds the product to the cart (same principle as a supermarket checkout).</li>
+                <li><strong>Gating sales on a ticket scan</strong> — <em>not</em> supported. You cannot require a prior ticket scan before completing a purchase.</li>
+              </ul>`,
+              de: `<ul>
+                <li><strong>Barcode-verknüpfte Produkte</strong> — unterstützt. Produkte können mit einem Barcode angelegt werden; Scannen fügt das Produkt in den Warenkorb (gleiches Prinzip wie an der Supermarktkasse).</li>
+                <li><strong>Ticketgebundene Verkaufsprozesse</strong> — <em>nicht</em> unterstützt. Ein vorheriger Ticket-Scan vor dem Kauf kann nicht erzwungen werden.</li>
+              </ul>`
+            }
+          },
+          {
+            id: "DI3", tag: "admin", roles: ["admin"],
+            title: { en: "Multi-Chip Ticket Pairing (Group Tents etc.)", de: "Mehrfach-Chip-Verknüpfung (Gruppenzelte u. Ä.)" },
+            body: {
+              en: `<p>Pairing the <strong>same ticket with multiple chips</strong> is not directly supported and can cause problems. Workaround: the ticket can still be scanned as many times as places are booked, and <strong>dummy tickets</strong> are generated in parallel — these tickets grant only the access right for that area.</p>
+              <p>The workflow: staff scan the tent ticket, in the scan mask tap <strong>Search</strong>, select a dummy ticket, and pair it with the chip. No device or app switch needed.</p>`,
+              de: `<p>Die Verknüpfung <strong>desselben Tickets mit mehreren Chips</strong> wird nicht direkt unterstützt und kann Probleme verursachen. Workaround: Das Ticket bleibt so oft scannbar, wie Plätze gebucht sind, und parallel werden <strong>Dummy-Tickets</strong> angelegt — diese gewähren nur das Zutrittsrecht für den Bereich.</p>
+              <p>Ablauf: Mitarbeiter scannt das Zelt-Ticket, tippt in der Scan-Maske auf <strong>Suchen</strong>, wählt ein Dummy-Ticket und verknüpft es mit dem Chip. Kein Geräte- oder Applikationswechsel nötig.</p>`
+            }
+          },
+          {
+            id: "DI4", tag: "admin", roles: ["admin"],
+            title: { en: "Third-Party Scanners (e.g. Zebra DS2208)", de: "Drittanbieter-Scanner (z. B. Zebra DS2208)" },
+            body: {
+              en: `<p>A concrete model must be provided for real-world compatibility testing. The <strong>Zebra DS2208</strong> has been received at HQ for testing; feedback on compatibility will be provided once testing is complete. Standardisation on a single model across events makes this validation process much cleaner.</p>`,
+              de: `<p>Für eine reale Kompatibilitätsprüfung muss ein konkretes Modell bereitgestellt werden. Der <strong>Zebra DS2208</strong> liegt zum Testen im HQ vor; eine Rückmeldung zur Kompatibilität folgt nach Abschluss der Tests. Eine Standardisierung auf ein einziges Modell eventübergreifend vereinfacht diesen Prozess erheblich.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION J — Checkpoints & Scan Screens ═══
+      {
+        id: "J",
+        title: { en: "Checkpoints & Scan Screens", de: "Checkpoints & Scan-Screens" },
+        intro: {
+          en: "Customising what staff see at the ticket scan moment.",
+          de: "Anpassung dessen, was Personal im Moment des Ticket-Scans sieht."
+        },
+        scenarios: [
+          {
+            id: "DJ1", tag: "admin", roles: ["admin"],
+            title: { en: "Displaying Wristband Design at Ticket Scan", de: "Bändchen-Design beim Ticket-Scan anzeigen" },
+            body: {
+              en: `<p>Images cannot currently be displayed on the scan screen. However, when the feature that <strong>restricts ticket types to specific chips/designs</strong> is used, colours can be assigned to those designs — and the assigned colour is shown on the scan screen. Simplified, but the base colour usually conveys the decisive hint to staff. This feature also prevents incorrect pairing from the outset.</p>`,
+              de: `<p>Bilder können auf dem Scan-Screen aktuell nicht dargestellt werden. Bei Nutzung der Funktion, die <strong>Tickettypen an bestimmte Chips/Designs bindet</strong>, können diesen Designs allerdings Farben zugeordnet werden — und diese Farben werden am Scan-Screen angezeigt. Vereinfacht, aber die Grundfarbe gibt dem Personal meist den entscheidenden Hinweis. Die Funktion verhindert zudem von vornherein falsches Verknüpfen.</p>`
+            }
+          },
+          {
+            id: "DJ2", tag: "admin", roles: ["admin"],
+            title: { en: "Free-Text Comment Field in Scan Screen", de: "Freitext-Kommentarfeld im Scan-Screen" },
+            body: {
+              en: `<p>An extension to Custom Scan Screens is expected <strong>within the next month</strong> that allows creation of raw-text fields not tied to a form field. Use case: where the person group is identifiable (via ticket type or yes/no field), specific messages can be shown — e.g., <em>"No uniform, no service"</em>.</p>`,
+              de: `<p>Eine Erweiterung der Custom Scan Screens ist <strong>innerhalb des nächsten Monats</strong> geplant, die Raw-Text-Felder ermöglicht, die nicht auf einem Formfeld basieren. Anwendungsfall: Wo die Personengruppe identifizierbar ist (über Tickettyp oder Ja/Nein-Feld), können spezifische Texte angezeigt werden — z. B. <em>„Keine Uniform, kein Service"</em>.</p>`
+            }
+          },
+          {
+            id: "DJ3", tag: "admin", roles: ["admin"],
+            title: { en: "Ticket Name on Failed Scan", de: "Ticketname bei fehlgeschlagenem Scan" },
+            body: {
+              en: `<p>If the designation (e.g., which motorhome area) is part of the <strong>ticket name itself</strong>, this is a quick win — the ticket name is automatically shown when a ticket cannot be scanned at a given operator. Helps staff redirect guests to the correct zone.</p>`,
+              de: `<p>Steht die Bezeichnung (z. B. welcher Wohnmobilbereich) im <strong>Ticketnamen selbst</strong>, ist das ein Quick Win — der Ticketname wird automatisch angezeigt, wenn ein Ticket bei einem Operator nicht scannbar ist. Hilft dem Personal, Gäste in die richtige Zone zu leiten.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION K — Wristbands & Chip Design ═══
+      {
+        id: "K",
+        title: { en: "Wristbands & Chip Design", de: "Bänder & Chip-Gestaltung" },
+        intro: {
+          en: "Design options, colours, closures, sizing, QR code placement, cost factors.",
+          de: "Designoptionen, Farben, Verschlüsse, Größen, QR-Code-Platzierung, Kostenfaktoren."
+        },
+        scenarios: [
+          {
+            id: "DK1", tag: "admin", roles: ["admin"],
+            title: { en: "Sample Wristbands Before Production", de: "Musterbänder vor Produktion" },
+            body: {
+              en: `<p>Not standard on the manufacturer side, but can be requested. Samples/photos for approval are negotiated case by case.</p>`,
+              de: `<p>Seitens des Herstellers nicht standardmäßig vorgesehen, kann aber angefragt werden. Muster bzw. Freigabefotos werden im Einzelfall abgestimmt.</p>`
+            }
+          },
+          {
+            id: "DK2", tag: "admin", roles: ["admin"],
+            title: { en: "Chip Number & QR Code Relationship", de: "Chip-Nummer & QR-Code-Verknüpfung" },
+            body: {
+              en: `<p>The <strong>Chip UID</strong> is linked via the QR code's target. The Chip UID can also be read out via a handheld scanner — though doing so requires <strong>assistance rights</strong>.</p>
+              <p>The <strong>Chip ID</strong> (distinct from UID — see <a class="xref" data-xref="DK10">DK10</a>) is printed on the back of the chip and can be used to search the chip in the system.</p>`,
+              de: `<p>Die <strong>Chip-UID</strong> ist über das Target des QR-Codes verknüpft. Die Chip-UID kann auch über einen Handscanner ausgelesen werden — dafür sind allerdings <strong>Assistance Rights</strong> erforderlich.</p>
+              <p>Die <strong>Chip-ID</strong> (nicht identisch mit der UID — siehe <a class="xref" data-xref="DK10">DK10</a>) ist auf der Rückseite des Chips aufgedruckt und kann zur Suche des Chips im System verwendet werden.</p>`
+            }
+          },
+          {
+            id: "DK3", tag: "admin", roles: ["admin"],
+            title: { en: "Logo in QR Code Centre", de: "Logo in der QR-Code-Mitte" },
+            body: {
+              en: `<p>Possible — has been done before.</p>`,
+              de: `<p>Möglich — wurde bereits umgesetzt.</p>`
+            }
+          },
+          {
+            id: "DK4", tag: "admin", roles: ["admin"],
+            title: { en: "Double-Sided Print", de: "Doppelseitiger Druck" },
+            body: {
+              en: `<p>On the printed variant, <strong>both sides can be designed by default</strong>. No extra cost for the second print side.</p>`,
+              de: `<p>Bei der bedruckten Variante können <strong>beide Seiten standardmäßig gestaltet werden</strong>. Keine Zusatzkosten für die zweite Druckseite.</p>`
+            }
+          },
+          {
+            id: "DK5", tag: "admin", roles: ["admin"],
+            title: { en: "Chip Colour Variations (Same Wristband)", de: "Chip-Farbvarianten (gleiches Bändchen)" },
+            body: {
+              en: `<p>Colour variations of the chip are <strong>not subject to an extra charge</strong>. Varying chip colours across the same wristband design is feasible at no added cost.</p>`,
+              de: `<p>Farbliche Varianten des Chips sind <strong>nicht mit einem Aufpreis verbunden</strong>. Unterschiedliche Chip-Farben beim gleichen Bändchendesign sind ohne Mehrkosten möglich.</p>`
+            }
+          },
+          {
+            id: "DK6", tag: "admin", roles: ["admin"],
+            title: { en: "Chip Back — Free Design", de: "Chip-Rückseite — freie Gestaltung" },
+            body: {
+              en: `<p>The back of the chip can be freely designed. No placeholder for the Chip ID is required — it's 6 capital letters whose position and colour are configurable (though white-on-white won't be accepted on legibility grounds).</p>
+              <p>Note: a <strong>crossed-out wheelie-bin pictogram</strong> is mandatory in Germany (same as on EC/credit cards) and will always be included on the back.</p>`,
+              de: `<p>Die Rückseite des Chips kann frei gestaltet werden. Ein Platzhalter für die Chip-ID ist nicht erforderlich — sie besteht aus 6 Großbuchstaben, deren Position und Farbe frei wählbar sind (Weiß auf Weiß wird aus Lesbarkeitsgründen nicht akzeptiert).</p>
+              <p>Hinweis: Das <strong>durchgestrichene Mülltonnen-Piktogramm</strong> ist in Deutschland vorgeschrieben (wie auf EC-/Kreditkarten) und kommt immer mit auf die Rückseite.</p>`
+            }
+          },
+          {
+            id: "DK7", tag: "admin", roles: ["admin"],
+            title: { en: "QR Code Sizing", de: "QR-Code-Größe" },
+            body: {
+              en: `<p>The recommended minimum is <strong>19 mm</strong> (15 mm QR + 2 mm padding each side) — this is the manufacturer's safety specification. Smaller sizes are possible; the proof file is a good check of whether optimal scannability is still guaranteed.</p>`,
+              de: `<p>Die empfohlene Mindestgröße ist <strong>19 mm</strong> (15 mm QR + je 2 mm Rand). Das ist die Sicherheitsvorgabe des Herstellers. Kleinere Größen sind möglich; das Proof-File gibt gut Auskunft, ob die optimale Scanbarkeit noch gewährleistet ist.</p>`
+            }
+          },
+          {
+            id: "DK8", tag: "admin", roles: ["admin"],
+            title: { en: "Closures — Barrel Lock Is Standard", de: "Verschlüsse — Barrel Lock als Standard" },
+            body: {
+              en: `<p><strong>Barrel Lock</strong> is the standard closure. All other closures are at additional cost.</p>
+              <div class="callout"><strong>Strong recommendation: avoid aluminium closures</strong>At events of this scale, staff closing bands at the entrance cannot properly close their hand for 2–3 days after a shift. Whether pliers or fixed tools are used, aluminium closures take a physical toll on the wearer's staff.</div>`,
+              de: `<p><strong>Barrel Lock</strong> ist der Standardverschluss. Alle anderen Verschlüsse sind kostenpflichtig.</p>
+              <div class="callout"><strong>Dringende Empfehlung: Keine Aluminium-Verschlüsse</strong>Bei Events dieser Größe können Mitarbeitende am Einlass nach einer Schicht 2–3 Tage ihre Hand nicht mehr richtig schließen. Ob Zange oder festmontiertes Werkzeug — Aluminium-Verschlüsse gehen körperlich an keinem Einlasspersonal spurlos vorbei.</div>`
+            }
+          },
+          {
+            id: "DK9", tag: "admin", roles: ["admin"],
+            title: { en: "Glitter & UV Colours", de: "Glitzer & UV-Farben" },
+            body: {
+              en: `<p>No extra cost. These are simply additional available colour options.</p>`,
+              de: `<p>Keine Zusatzkosten. Das sind einfach zusätzlich verfügbare Farboptionen.</p>`
+            }
+          },
+          {
+            id: "DK10", tag: "admin", roles: ["admin"],
+            title: { en: "Chip Back — Standard Elements", de: "Chip-Rückseite — Standardelemente" },
+            body: {
+              en: `<p>The following always appears on the back:</p>
+              <ul>
+                <li><strong>Chip ID</strong> (also called Tag ID) — 6 capital letters. <em>Note: distinct from Chip UID.</em></li>
+                <li><strong>Crossed-out wheelie-bin symbol</strong> — legally mandatory (same as EC/credit cards).</li>
+              </ul>`,
+              de: `<p>Folgendes ist immer auf der Rückseite:</p>
+              <ul>
+                <li><strong>Chip-ID</strong> (auch Tag-ID genannt) — 6 Großbuchstaben. <em>Hinweis: Nicht identisch mit der Chip-UID.</em></li>
+                <li><strong>Durchgestrichenes Mülltonnen-Symbol</strong> — gesetzlich vorgeschrieben (wie auf EC-/Kreditkarten).</li>
+              </ul>`
+            }
+          },
+          {
+            id: "DK11", tag: "admin", roles: ["admin"],
+            title: { en: "Plastic Seal Colours", de: "Plastikplomben-Farben" },
+            body: {
+              en: `<p>Standard is <strong>black</strong>. Alternate colours: <strong>+ €0.01/unit</strong>. Alternative closure types entirely (instead of Barrel Lock): <strong>+ €0.03/unit</strong>.</p>`,
+              de: `<p>Standard ist <strong>schwarz</strong>. Andere Farben: <strong>+ 0,01 €/Stück</strong>. Alternative Verschlussarten (statt Barrel Lock): <strong>+ 0,03 €/Stück</strong>.</p>`
+            }
+          },
+          {
+            id: "DK12", tag: "admin", roles: ["admin"],
+            title: { en: "Printed vs Woven Bands", de: "Bedruckte vs. gewebte Bänder" },
+            body: {
+              en: `<p>Both options available. For <strong>woven</strong> bands, the design is only on the <strong>outer side</strong> (inherent to the construction).</p>`,
+              de: `<p>Beide Varianten verfügbar. Bei <strong>gewebten</strong> Bändern ist das Design nur für die <strong>Außenseite</strong> festzulegen (bauartbedingt).</p>`
+            }
+          },
+          {
+            id: "DK13", tag: "admin", roles: ["admin"],
+            title: { en: "Colour Palette (Printed & Woven)", de: "Farbpalette (bedruckt & gewebt)" },
+            body: {
+              en: `<p>All <strong>Pantone</strong> colours are available in both cases, plus <strong>Ultraviolet</strong> and <strong>Glitter</strong> options.</p>`,
+              de: `<p>Alle <strong>Pantone</strong>-Farben sind in beiden Fällen möglich, plus <strong>Ultraviolet</strong>- und <strong>Glitter</strong>-Optionen.</p>`
+            }
+          },
+          {
+            id: "DK14", tag: "admin", roles: ["admin"],
+            title: { en: "Woven Bands — Colours per Design", de: "Gewebte Bänder — Farben pro Design" },
+            body: {
+              en: `<p>Up to <strong>8 colours</strong> per design. Watch for colour bleeding — a white band next to a red band often makes both look pink.</p>`,
+              de: `<p>Bis zu <strong>8 Farben</strong> pro Design. Auf Farbverläufe achten — ein weißes Band neben einem roten Band lässt gerne beides rosa erscheinen.</p>`
+            }
+          },
+          {
+            id: "DK15", tag: "admin", roles: ["admin"],
+            title: { en: "Band Widths", de: "Bandbreiten" },
+            body: {
+              en: `<p>Standard widths are <strong>15 mm or 20 mm</strong> only. Different chip designs are possible beyond the classic rectangle — but they don't change the band width.</p>`,
+              de: `<p>Standardmäßig nur <strong>15 mm oder 20 mm</strong>. Neben dem klassischen Rechteck sind weitere Chip-Designs möglich — ändert aber nichts an der Bandbreite.</p>`
+            }
+          },
+          {
+            id: "DK16", tag: "admin", roles: ["admin"],
+            title: { en: "Bulk Pricing (Indicative)", de: "Staffelpreise (Richtwerte)" },
+            body: {
+              en: `<p>Prices depend heavily on order quantity and number of different designs. For the baseline assumption of <strong>20 mm, woven, plastic closure</strong>:</p>
+              <ul>
+                <li>50,000–100,000 units: <strong>€0.50 / unit</strong></li>
+                <li>&gt; 100,000 units: <strong>€0.47 / unit</strong></li>
+              </ul>
+              <p>Variations (width, woven vs printed, closure type, number of designs) adjust these rates.</p>`,
+              de: `<p>Preise hängen stark von Bestellmenge und Anzahl der Designs ab. Für die Grundannahme <strong>20 mm, gewebt, Kunststoffverschluss</strong>:</p>
+              <ul>
+                <li>50.000–100.000 Stück: <strong>0,50 € / Stück</strong></li>
+                <li>&gt; 100.000 Stück: <strong>0,47 € / Stück</strong></li>
+              </ul>
+              <p>Variationen (Breite, gewebt/bedruckt, Verschlussart, Designanzahl) ändern diese Sätze.</p>`
+            }
+          },
+          {
+            id: "DK17", tag: "admin", roles: ["admin"],
+            title: { en: "QR and ID Placement on Chip", de: "QR- und ID-Platzierung auf dem Chip" },
+            body: {
+              en: `<p>Free to design. The only strong recommendation: keep the <strong>Chip ID on the back</strong>.</p>`,
+              de: `<p>Im Design frei. Die einzige klare Empfehlung: <strong>Chip-ID auf der Rückseite</strong> belassen.</p>`
+            }
+          },
+          {
+            id: "DK18", tag: "admin", roles: ["admin"],
+            title: { en: "POS Payment Screen — Branding", de: "POS-Zahlungsbildschirm — Branding" },
+            body: {
+              en: `<p>The green post-transaction screen <strong>cannot currently be customised</strong> (colour or logo). An improvement request has been logged with the dev team for this feature.</p>`,
+              de: `<p>Der grüne Post-Transaktions-Bildschirm kann <strong>aktuell nicht individualisiert werden</strong> (Farbe oder Logo). Ein Improvement Request wurde beim Entwicklungsteam eingetragen.</p>`
+            }
+          }
+        ]
+      },
+
+      // ═══ SECTION L — Logistics & Billing ═══
+      {
+        id: "L",
+        title: { en: "Logistics & Billing", de: "Logistik & Abrechnung" },
+        intro: {
+          en: "Payouts, device handover, invoicing, training, lost/stolen chips, post-event data timing.",
+          de: "Auszahlungen, Geräteausgabe, Abrechnung, Schulungen, verlorene/defekte Chips, Daten-Zeitplan nach Event."
+        },
+        scenarios: [
+          {
+            id: "DL1", tag: "topup", roles: ["admin"],
+            title: { en: "Tip Tracking & Payout", de: "Trinkgeld — Tracking & Auszahlung" },
+            body: {
+              en: `<p>Tips are <strong>tracked and evaluated separately</strong> in WeezPay. Weezevent does not pay tips out directly to individual vendors during operations.</p>
+              <p>Payouts from Weezevent go exclusively to the direct contract partner (the festival organiser). Distribution of tips to vendors or subcontractors happens afterwards, by the organiser.</p>
+              <p><strong>Timing:</strong> payouts happen on the first working day after the event. If not all card payments have cleared by then, a further payout follows within the next three working days.</p>`,
+              de: `<p>Trinkgelder werden in WeezPay <strong>separat getrackt und ausgewertet</strong>. Eine direkte Auszahlung von Weezevent an einzelne Verkäufer im laufenden Betrieb erfolgt nicht.</p>
+              <p>Auszahlungen von Weezevent gehen ausschließlich an den direkten Vertragspartner (den Veranstalter des Festivals). Die Verteilung der Trinkgelder an Verkäufer oder Subunternehmer erfolgt im Nachgang durch den Veranstalter selbst.</p>
+              <p><strong>Zeitplan:</strong> Auszahlung am ersten Arbeitstag nach dem Event. Sollten zu diesem Zeitpunkt noch nicht alle Kartenzahlungen verbucht sein, folgt innerhalb der darauffolgenden drei Werktage eine weitere Auszahlung.</p>`
+            }
+          },
+          {
+            id: "DL2", tag: "admin", roles: ["admin"],
+            title: { en: "Training Materials & FAQ for Vendors", de: "Schulungsmaterial & FAQ für Händler" },
+            body: {
+              en: `<p>Short user guides are available for device operation, and compact instructions for backoffice tasks (where to see revenue, how to create a product, etc.). These can be shared with vendors directly.</p>`,
+              de: `<p>Kurzanleitungen für die Gerätebedienung sowie kompakte Anleitungen für Backoffice-Aufgaben (wo sehe ich Umsätze, wie erstelle ich ein Produkt usw.) sind verfügbar und können direkt an Händler weitergegeben werden.</p>`
+            }
+          },
+          {
+            id: "DL3", tag: "admin", roles: ["admin"],
+            title: { en: "Delivery Notes — Device Handover/Return", de: "Lieferscheine — Geräteausgabe/-rückgabe" },
+            body: {
+              en: `<p>Weez uses a dedicated <strong>handover software</strong>: all devices per vendor are scanned in. At pickup, the vendor confirms handover and leaves contact information. At event end, devices are scanned back in the same way. Every exchange during the event is logged in the app.</p>
+              <p>A post-event export can be provided. If a paper handover confirmation is desired in addition, a short sheet can be arranged.</p>`,
+              de: `<p>Weez nutzt eine dedizierte <strong>Ausgabesoftware</strong>: Alle Geräte eines Händlers werden eingescannt. Bei der Abholung bestätigt der Händler die Übergabe und hinterlässt Kontaktdaten. Am Eventende werden die Geräte auf dem gleichen Weg zurückgescannt. Jeder Austausch während des Events wird in der App festgehalten.</p>
+              <p>Ein Export nach dem Event kann bereitgestellt werden. Sollte zusätzlich eine Papier-Übergabebestätigung gewünscht sein, kann ein kurzes Sheet erstellt werden.</p>`
+            }
+          },
+          {
+            id: "DL4", tag: "admin", roles: ["admin"],
+            title: { en: "Invoicing — Who Gets the Bill", de: "Rechnungsstellung — Wer erhält die Rechnung" },
+            body: {
+              en: `<p>The invoice is issued to the <strong>direct contract partner</strong>, who in turn invoices their own merchants. No direct invoicing to individual merchants by Weez.</p>`,
+              de: `<p>Die Rechnung wird an den <strong>direkten Vertragspartner</strong> gestellt, der wiederum Rechnungen an seine Händler stellt. Keine direkte Rechnungsstellung an einzelne Händler durch Weez.</p>`
+            }
+          },
+          {
+            id: "DL5", tag: "admin", roles: ["admin"],
+            title: { en: "Vending Machine Payments", de: "Automatenzahlungen" },
+            body: {
+              en: `<p>No direct experience with pizza-style vending machines specifically. However, photobooth providers and beer-tap machines <strong>are</strong> already integrated via the Weez API. Vending-machine integrations are feasible on the same basis.</p>`,
+              de: `<p>Mit Pizza-artigen Automaten liegen noch keine direkten Erfahrungen vor. <strong>Photobooth</strong>-Anbieter und <strong>Bierzapfautomaten</strong> sind allerdings bereits über die Weez-API integriert. Automatenintegrationen sind auf dieser Basis machbar.</p>`
+            }
+          },
+          {
+            id: "DL6", tag: "admin", roles: ["admin"],
+            title: { en: "Backend Training for Internal Teams", de: "Backend-Schulung für interne Teams" },
+            body: {
+              en: `<p>Training sessions on backoffice creation tasks and exports are available. The process: define precise topics and participants in advance, then walk through the material together. Internal teams can then in turn train other departments.</p>`,
+              de: `<p>Schulungen zu Backoffice-Anlagethemen und Exporten sind verfügbar. Ablauf: Im Vorfeld genaue Themen und Teilnehmer*innen abstecken, dann gemeinsam durchgehen. Interne Teams können so andere Gewerke weiterschulen.</p>`
+            }
+          },
+          {
+            id: "DL7", tag: "admin", roles: ["admin"],
+            title: { en: "Final Data Timing After Event", de: "Finale Datenlage nach dem Event" },
+            body: {
+              en: `<p>On the last event day (teardown day), all devices are synchronised in the Weez storage container, which syncs all transactions through the server.</p>
+              <p><strong>Follow-up consideration:</strong> if a guest later contacts support disputing a purchase and the organiser approves a post-event cancellation, that cancellation will show in the figures dashboard.</p>`,
+              de: `<p>Am letzten Eventtag (Abbautag) werden im Weez-Lagercontainer alle Geräte synchronisiert, was auch alle Transaktionen über den Server synchronisiert.</p>
+              <p><strong>Folgeüberlegung:</strong> Wendet sich ein Gast später an den Support und negiert einen Kauf, und wird die nachträgliche Stornierung durch den Veranstalter freigegeben, wirkt sich das direkt auf das Zahlendashboard aus.</p>`
+            }
+          },
+          {
+            id: "DL8", tag: "trouble", roles: ["admin"],
+            title: { en: "Lost or Damaged Wristband — Balance Recovery", de: "Verlorenes oder defektes Band — Guthaben-Wiederherstellung" },
+            body: {
+              en: `<p>Ideally the guest has created an account via their ticket in advance — the chip is then automatically stored against that account. Handling:</p>
+              <ul>
+                <li>The guest can <strong>block the chip themselves</strong> via their account.</li>
+                <li>Customer support can find the chip in the system, block it, and assign a new chip to the guest's account.</li>
+                <li>Remaining balance can be requested via the account once the <strong>refund period</strong> opens — no chip required. Login is via the registered email + password.</li>
+              </ul>`,
+              de: `<p>Im Idealfall hat der Gast im Vorfeld ein Konto über sein Ticket angelegt — der Chip wird automatisch damit verknüpft. Handhabung:</p>
+              <ul>
+                <li>Der Gast kann den Chip <strong>selbst im Konto sperren</strong>.</li>
+                <li>Customer Support kann den Chip im System suchen, sperren und dem Konto des Gastes einen neuen Chip zuordnen.</li>
+                <li>Das Restguthaben kann über das Konto ab Öffnung der <strong>Refund-Periode</strong> beantragt werden — auch ohne Chip. Login über die verwendete E-Mail-Adresse + Passwort.</li>
+              </ul>`
+            }
+          },
+          {
+            id: "DL9", tag: "trouble", roles: ["admin"],
+            title: { en: "Ticket Fraud + Pre-Top-Up — Who Has the Claim?", de: "Ticketbetrug + Pre-Top-Up — Anspruch?" },
+            body: {
+              en: `<p>For a <strong>personalised ticket with personalised pre-top-up</strong>, the <strong>registered person</strong> holds the claim — not automatically the person who first presents the ticket on site. Escalation follows standard customer support procedures.</p>`,
+              de: `<p>Bei <strong>personalisiertem Ticket mit personalisiertem Pre-Top-Up</strong> ist grundsätzlich die <strong>registrierte Person anspruchsberechtigt</strong> — nicht automatisch die Person, die das Ticket zuerst vor Ort vorlegt. Eskalation erfolgt über den Standard-Customer-Support.</p>`
+            }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════ */
+
+let state = {
+  lang: 'en',
+  page: 'weezpay',
+  role: 'all',
+  search: ''
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════════════════════ */
+
+function t(key) { return UI[state.lang][key] || key; }
+function ts(obj) { return obj[state.lang] || obj.en; }
+
+function renderSidebar() {
+  // Static i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  // Keywords
+  const kws = KEYWORDS[state.lang];
+  const kwList = document.getElementById('keywords-list');
+  kwList.innerHTML = kws.map(k => `<button class="keyword-chip" onclick="setSearch('${k.replace(/'/g, "\\'")}')">${k}</button>`).join('');
+
+  // Role pills
+  const roles = [
+    { id: 'all', label: t('role_all') },
+    { id: 'vendor', label: t('role_vendor') },
+    { id: 'topup', label: t('role_topup') },
+    { id: 'supervisor', label: t('role_supervisor') },
+    { id: 'admin', label: t('role_admin') }
+  ];
+  const rolePills = document.getElementById('role-pills');
+  rolePills.innerHTML = roles.map(r =>
+    `<button class="role-pill ${state.role === r.id ? 'active' : ''}" onclick="setRole('${r.id}')">${r.label}</button>`
+  ).join('');
+
+  // Nav tree
+  const nav = document.getElementById('nav');
+  nav.innerHTML = `
+    <div class="nav-group-label">${t('nav_general')}</div>
+    <div class="nav-sub-label">${t('nav_onsite')}</div>
+    <a href="#weezpay" class="${state.page === 'weezpay' ? 'active' : ''}" onclick="setPage('weezpay'); return false;">
+      ${t('nav_weezpay')}<span class="nav-meta">42</span>
+    </a>
+    <div class="nav-group-label">${t('nav_internops')}</div>
+    <a href="#discovery" class="${state.page === 'discovery' ? 'active' : ''}" onclick="setPage('discovery'); return false;">
+      ${t('nav_discovery')}<span class="nav-meta">69</span>
+    </a>
+  `;
+}
+
+function renderPage() {
+  const page = PAGE[state.page];
+  const container = document.getElementById('page');
+
+  const crumb = state.page === 'weezpay'
+    ? `${t('breadcrumb_general')}<span class="sep">›</span>${t('breadcrumb_onsite')}<span class="sep">›</span>${ts(page.title)}`
+    : `${t('breadcrumb_internops')}<span class="sep">›</span>${ts(page.title)}`;
+
+  let html = `
+    <div class="breadcrumb">${crumb}</div>
+    <h1 class="page-title">${ts(page.title)}${page.titleEm && ts(page.titleEm) ? ` <em>${ts(page.titleEm)}</em>` : ''}</h1>
+    <p class="page-intro">${ts(page.intro)}</p>
+  `;
+
+  if (page.sections.length === 0 && page.placeholder) {
+    html += `<div class="placeholder-note">${ts(page.placeholder)}</div>`;
+    container.innerHTML = html;
+    return;
+  }
+
+  html += `
+    <div class="toolbar">
+      <button onclick="expandAll()">+ ${t('expand_all')}</button>
+      <button onclick="collapseAll()">− ${t('collapse_all')}</button>
+      <button onclick="printAll()">⎙ ${t('print_all')}</button>
+    </div>
+  `;
+
+  page.sections.forEach(section => {
+    const scenarios = section.scenarios.filter(sc => {
+      if (state.role !== 'all' && !sc.roles.includes('all') && !sc.roles.includes(state.role)) return false;
+      return true;
+    });
+
+    if (scenarios.length === 0) return;
+
+    html += `
+      <section class="section collapsed" id="section-${section.id}" data-section-id="${section.id}">
+        <div class="section-header" onclick="toggleSection('${section.id}')">
+          <span class="section-id">${section.id}</span>
+          <h2 class="section-title">${ts(section.title)}</h2>
+          <div class="section-actions" onclick="event.stopPropagation()">
+            <button class="section-btn" onclick="printSection('${section.id}')">⎙ ${t('print_section_btn')}</button>
+          </div>
+          <span class="section-fold">▾</span>
+        </div>
+        <div class="section-body">
+          ${section.intro ? `<p class="section-intro">${ts(section.intro)}</p>` : ''}
+    `;
+
+    scenarios.forEach(sc => {
+      const tagLabel = t('tag_' + sc.tag);
+      html += `
+        <div class="scenario" id="${sc.id}" data-id="${sc.id}" data-roles="${sc.roles.join(',')}">
+          <div class="scenario-head" onclick="toggleScenario('${sc.id}')">
+            <span class="scenario-id">${sc.id}</span>
+            <span class="scenario-tag ${sc.tag}">${tagLabel}</span>
+            <span class="scenario-title">${ts(sc.title)}</span>
+            <button class="scenario-copy" onclick="event.stopPropagation(); copyLink('${sc.id}', this)">${t('copy_link')}</button>
+            <span class="scenario-toggle">+</span>
+          </div>
+          <div class="scenario-body">${ts(sc.body)}</div>
+        </div>
+      `;
+    });
+
+    html += `</div></section>`;
+  });
+
+  html += `<div class="no-results" id="no-results" style="display:none">${t('no_results')}</div>`;
+
+  container.innerHTML = html;
+
+  // Hook up cross-reference links
+  document.querySelectorAll('.xref').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = link.dataset.xref;
+      const el = document.getElementById(target);
+      if (el) {
+        // Uncollapse parent section if needed
+        const parentSection = el.closest('.section');
+        if (parentSection) parentSection.classList.remove('collapsed');
+        if (!el.classList.contains('open')) toggleScenario(target);
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.add('hit');
+        setTimeout(() => el.classList.remove('hit'), 1600);
+      }
+    });
+  });
+
+  // Re-apply search if any
+  if (state.search) runSearch(state.search);
+
+  // Open target from hash
+  if (window.location.hash) {
+    const id = window.location.hash.substring(1);
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('scenario')) {
+      setTimeout(() => {
+        const parentSection = el.closest('.section');
+        if (parentSection) parentSection.classList.remove('collapsed');
+        toggleScenario(id);
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACTIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+function setLang(lang) {
+  state.lang = lang;
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('lang-de').classList.toggle('active', lang === 'de');
+  document.documentElement.lang = lang;
+  renderSidebar();
+  renderPage();
+}
+
+function setPage(page) {
+  state.page = page;
+  renderSidebar();
+  renderPage();
+  window.scrollTo(0, 0);
+  document.querySelector('aside').classList.remove('show');
+  document.body.classList.remove('menu-open');
+}
+
+function setRole(role) {
+  state.role = role;
+  renderSidebar();
+  renderPage();
+}
+
+function setSearch(term) {
+  state.search = term;
+  document.getElementById('search').value = term;
+  runSearch(term);
+}
+
+function toggleScenario(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+function toggleSection(sectionId) {
+  const el = document.getElementById('section-' + sectionId);
+  if (el) el.classList.toggle('collapsed');
+}
+
+function toggleFilters() {
+  document.getElementById('filters-panel').classList.toggle('open');
+}
+
+function toggleMenu() {
+  const aside = document.querySelector('aside');
+  aside.classList.toggle('show');
+  document.body.classList.toggle('menu-open', aside.classList.contains('show'));
+}
+
+function printAll() {
+  // Expand everything, then print full doc
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('collapsed'));
+  document.querySelectorAll('.scenario:not(.hidden)').forEach(s => s.classList.add('open'));
+  document.body.classList.add('printing-all');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-all'), 500);
+  }, 100);
+}
+
+function printSection(sectionId) {
+  // Mark only this section for print, expand its scenarios
+  const target = document.getElementById('section-' + sectionId);
+  if (!target) return;
+  target.classList.remove('collapsed');
+  target.querySelectorAll('.scenario').forEach(s => s.classList.add('open'));
+  target.classList.add('print-me');
+  document.body.classList.add('printing-section');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing-section');
+      target.classList.remove('print-me');
+    }, 500);
+  }, 100);
+}
+
+function expandAll() {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('collapsed'));
+  document.querySelectorAll('.scenario:not(.hidden)').forEach(s => s.classList.add('open'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.scenario').forEach(s => s.classList.remove('open'));
+}
+
+function copyLink(id, btn) {
+  const base = window.location.origin + window.location.pathname;
+  const url = `${base}#${id}`;
+  navigator.clipboard.writeText(url).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = t('copied');
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = t('copy_link');
+      btn.classList.remove('copied');
+    }, 1400);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    btn.textContent = t('copied');
+    setTimeout(() => btn.textContent = t('copy_link'), 1400);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH — highlight matches in title/body, hide non-matches
+   ═══════════════════════════════════════════════════════════════ */
+
+function runSearch(term) {
+  state.search = term;
+  const needle = term.trim().toLowerCase();
+
+  // Clear previous highlights
+  document.querySelectorAll('.scenario mark').forEach(m => {
+    const parent = m.parentNode;
+    parent.replaceChild(document.createTextNode(m.textContent), m);
+    parent.normalize();
+  });
+
+  if (!needle) {
+    document.querySelectorAll('.scenario').forEach(s => s.classList.remove('hidden'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('hidden'));
+    document.getElementById('no-results').style.display = 'none';
+    return;
+  }
+
+  let anyMatch = false;
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(section => {
+    let sectionHasMatch = false;
+    section.querySelectorAll('.scenario').forEach(sc => {
+      const title = sc.querySelector('.scenario-title').textContent.toLowerCase();
+      const body = sc.querySelector('.scenario-body').textContent.toLowerCase();
+      const id = sc.dataset.id.toLowerCase();
+      const match = title.includes(needle) || body.includes(needle) || id.includes(needle);
+      sc.classList.toggle('hidden', !match);
+      if (match) {
+        sectionHasMatch = true;
+        anyMatch = true;
+        highlightIn(sc.querySelector('.scenario-title'), needle);
+        highlightIn(sc.querySelector('.scenario-body'), needle);
+        sc.classList.add('open');
+      }
+    });
+    section.classList.toggle('hidden', !sectionHasMatch);
+    // Auto-expand sections containing matches (since sections default to collapsed)
+    if (sectionHasMatch) section.classList.remove('collapsed');
+  });
+
+  document.getElementById('no-results').style.display = anyMatch ? 'none' : 'block';
+}
+
+function highlightIn(el, needle) {
+  if (!el) return;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const textNodes = [];
+  let n;
+  while (n = walker.nextNode()) textNodes.push(n);
+  textNodes.forEach(node => {
+    const text = node.nodeValue;
+    const lower = text.toLowerCase();
+    const idx = lower.indexOf(needle);
+    if (idx === -1) return;
+    const before = text.substring(0, idx);
+    const match = text.substring(idx, idx + needle.length);
+    const after = text.substring(idx + needle.length);
+    const frag = document.createDocumentFragment();
+    if (before) frag.appendChild(document.createTextNode(before));
+    const mark = document.createElement('mark');
+    mark.textContent = match;
+    frag.appendChild(mark);
+    if (after) frag.appendChild(document.createTextNode(after));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════ */
+
+// Deep-link from hash
+if (window.location.hash) {
+  // stay on weezpay by default; hash handled after render
+}
+
+renderSidebar();
+renderPage();
+</script>
+</body>
+</html>
